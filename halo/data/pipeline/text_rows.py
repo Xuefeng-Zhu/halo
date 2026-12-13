@@ -1,12 +1,16 @@
 """Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
 
+import copy
 import functools
+import re
+import string
 from collections.abc import Callable
 from typing import Any
 
 import numpy as np
 import pyarrow as pa
-from tokenizers import Tokenizer
+from tokenizers import Regex, Tokenizer, normalizers, pre_tokenizers
+from tokenizers.models import BPE
 from transformers import PreTrainedTokenizer
 
 from halo.data.chat_render import (
@@ -25,6 +29,9 @@ from halo.data.conversation import (
 from halo.data.pipeline.rejected_rows import build_rejection_row
 from halo.data.token_alignment import ALIGNED_ROW_COLUMNS, tokenize_aligned_training_conversation
 from halo.models.introspection.context_window import is_bounded_length
+
+_BOUNDARY_LEFT = string.ascii_letters + string.digits + ",.;:!?\n"
+_BOUNDARY_PATTERN = f"[{re.escape(_BOUNDARY_LEFT)}]"
 
 _TEXT_RENDER_KNOBS = (
     "conversation_field",
@@ -207,6 +214,33 @@ def _finish_document(ids: list[int], max_length: int | None, eos_id: int | None)
         if len(ids) > cap:
             ids = ids[:cap]
     return ids if eos_id is None else ids + [eos_id]
+
+
+def build_document_encoder(backend: Tokenizer) -> Tokenizer:
+    """Subdivide BPE work at proven merge boundaries, keeping the caller's tokenizer intact."""
+    model = backend.model
+    if (
+        not isinstance(model, BPE)
+        or model.dropout
+        or model.ignore_merges
+        or model.continuing_subword_prefix
+        or model.end_of_word_suffix
+        or not isinstance(backend.normalizer, normalizers.Replace)
+        or not isinstance(backend.pre_tokenizer, pre_tokenizers.Split)
+    ):
+        return backend
+
+    # Both characters start as literal symbols. The first merge across a cut would have to produce
+    # a vocabulary entry containing that pair. Check the model vocabulary before added tokens.
+    vocab = backend.get_vocab(with_added_tokens=False)
+    boundary = re.compile(_BOUNDARY_PATTERN + "▁")
+    if not all(c in vocab for c in _BOUNDARY_LEFT + "▁") or any(boundary.search(piece) for piece in vocab):
+        return backend
+
+    split = pre_tokenizers.Split(Regex(f"(?<={_BOUNDARY_PATTERN})▁+"), behavior="merged_with_next")
+    encoder = copy.copy(backend)
+    encoder.pre_tokenizer = pre_tokenizers.Sequence([encoder.pre_tokenizer, split])
+    return encoder
 
 
 def tokenize_text_batch(

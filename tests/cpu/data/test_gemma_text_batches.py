@@ -1,16 +1,18 @@
 """Gemma's raw text batches must match the scalar document map, including rejection and packing boundaries."""
 
+import pickle
 import random
 import string
 
 import pytest
 from datasets import Dataset
 from tokenizers import normalizers
+from tokenizers.models import BPE
 from transformers import GemmaTokenizer
 
 from halo.data.pipeline.coordinated_map import coordinated_pack
 from halo.data.pipeline.rejected_rows import is_valid_example
-from halo.data.pipeline.text_rows import build_text_row_processor
+from halo.data.pipeline.text_rows import build_document_encoder, build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset
 
@@ -101,7 +103,7 @@ def test_all_rejected(values):
 
 
 def test_cache_keys_and_stateful_fallback():
-    ds = Dataset.from_dict({"text": ["a a a", "<eos>"]})
+    ds = Dataset.from_dict({"text": ["A A a", "<eos>"]})
     tok = _tokenizer()
     for config in [_config(), _config(append_eos=False), _config(max_length=2), _config(pack_sequences=True)]:
         assert tokenize_dataset(ds, tok, config).to_list() == _expected(ds, tok, config)
@@ -121,3 +123,35 @@ def test_subclass_keeps_custom_call():
 
     out = tokenize_dataset(Dataset.from_dict({"text": ["abc"]}), CustomGemma(), _config(append_eos=False))
     assert out[0]["input_ids"] == [7]
+
+
+def test_verified_cuts_survive_worker_serialization():
+    original = _tokenizer().backend_tokenizer
+    encoder = build_document_encoder(original)
+    assert encoder is not original
+    worker = pickle.loads(pickle.dumps(encoder))
+    pieces = worker.pre_tokenizer.pre_tokenize_str("A▁▁a▁>▁</")
+    assert [piece for piece, _ in pieces] == ["A", "▁▁a", "▁>▁</"]
+    docs = ["A  a > </", "a a  a ", "a▁▁", "💬a a<eos> A", "a\n abc"]
+    assert [x.ids for x in worker.encode_batch_fast(docs)] == [x.ids for x in original.encode_batch(docs)]
+
+
+@pytest.mark.parametrize("reason", ["crossing", "missing", "ignore_merges", "dropout", "suffix", "prefix"])
+def test_unsafe_boundary_keeps_original(reason):
+    backend = _tokenizer().backend_tokenizer
+    vocab = backend.get_vocab(with_added_tokens=False)
+    if reason == "crossing":
+        vocab["a▁"] = len(vocab)
+        backend.model = BPE(vocab, [("a", "▁")])
+    elif reason == "missing":
+        del vocab["a"]
+        backend.model = BPE(vocab, [])
+    elif reason == "ignore_merges":
+        backend.model.ignore_merges = True
+    elif reason == "dropout":
+        backend.model.dropout = 0.2
+    elif reason == "suffix":
+        backend.model.end_of_word_suffix = "$"
+    else:
+        backend.model.continuing_subword_prefix = "##"
+    assert build_document_encoder(backend) is backend

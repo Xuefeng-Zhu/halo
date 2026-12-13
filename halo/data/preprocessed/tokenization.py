@@ -1,6 +1,7 @@
 """Offline tokenization of a corpus: text and VLM rows to input_ids, attention_mask and baked labels."""
 
 import functools
+import hashlib
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -26,6 +27,7 @@ from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_m
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import (
     build_chat_row_processor,
+    build_document_encoder,
     build_text_row_processor,
     text_render_kwargs,
     tokenize_text_batch,
@@ -257,18 +259,22 @@ def tokenize_dataset(
     options = {}
     if batched:
         logger.info("Encoding raw text in Gemma batches without offsets")
+        encoder = build_document_encoder(tokenizer.backend_tokenizer)
+        if encoder is not tokenizer.backend_tokenizer:
+            logger.info("Splitting BPE at verified word boundaries")
         options = {
             "batched": True,
             "batch_size": 64,
             "features": Features({"input_ids": List(Value("int32")), "attention_mask": List(Value("int8"))}),
             "fn_kwargs": {
-                "backend": tokenizer.backend_tokenizer,
+                "backend": encoder,
                 "text_field": config.text_field,
                 "max_length": None if config.pack_sequences else config.max_length,
                 "eos_id": tokenizer.eos_token_id if config.append_eos else None,
             },
-            # The Rust object alone has no tokenizer identity in the coordinated map key.
-            "cache_key_extras": {"tokenizer": tokenizer},
+            # These calls use only the Rust state and the scalar fn_kwargs. Hash the actual pipeline,
+            # including the splitter, without rebuilding the Python vocabulary and merge tables.
+            "cache_key_extras": {"encoder_sha256": hashlib.sha256(encoder.to_str().encode()).hexdigest()},
         }
     elif config.mode == "text" and getattr(tokenizer, "split_special_tokens", False):
         # This call option does not survive a backend serialization.
