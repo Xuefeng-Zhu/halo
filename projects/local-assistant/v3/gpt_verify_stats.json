@@ -1,0 +1,28 @@
+{
+ "pool_confirm_ask_not_mistral_agreed": 2164,
+ "checked": 1490,
+ "agree_with_gold": 1022,
+ "by_category": {
+  "confirm": {
+   "n": 964,
+   "agree": 629,
+   "gpt_actions": {
+    "answer": 2,
+    "ask": 194,
+    "call": 139,
+    "confirm": 629
+   }
+  },
+  "ask": {
+   "n": 526,
+   "agree": 393,
+   "gpt_actions": {
+    "answer": 0,
+    "ask": 393,
+    "call": 107,
+    "confirm": 26
+   }
+  }
+ },
+ "stopped_at_budget_usd": 5.0
+}

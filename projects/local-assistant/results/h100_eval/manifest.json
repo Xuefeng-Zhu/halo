@@ -1,0 +1,130 @@
+{
+  "run_id": "full-20261213-h100",
+  "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.10",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "smoke": false,
+  "llama_cpp": "b12907",
+  "acebench": "56dd66cf6439b0d9655ee1b353e4cd745c6f664e",
+  "when2call": "ecc8d42388e91ab37e7e737d48e16e8ecea3d1dc",
+  "server_flags": [
+    "--jinja",
+    "-ngl",
+    "99",
+    "-c",
+    "49152",
+    "-np",
+    "4",
+    "-cram",
+    "0",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8080",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "-t",
+    "4"
+  ],
+  "python": "Python 3.12.1",
+  "models": {
+    "base-4b": {
+      "file": "qwen35-4b-base-Q4_K_M.gguf",
+      "sha256": "9d0f54c86adc14e336f909bf615c81fae5b5651d7a260938447f7192b3611b66"
+    },
+    "sft-v4": {
+      "file": "qwen35-4b-v4-Q4_K_M.gguf",
+      "sha256": "dd49131d0d6dda58b929eda911c5afa9f33a6209149301a8665d18c874cdade5"
+    }
+  },
+  "runs": [
+    {
+      "model": "base-4b",
+      "seed": 0,
+      "ace_seconds": 658.0,
+      "acebench": {
+        "zh": 62.9,
+        "en": 58.9,
+        "overall": 60.9
+      },
+      "w2c_seconds": 214.5,
+      "w2c_rows": 600,
+      "w2c_errors": 0,
+      "run_seconds": 876.0
+    },
+    {
+      "model": "sft-v4",
+      "seed": 0,
+      "ace_seconds": 654.2,
+      "acebench": {
+        "zh": 70.5,
+        "en": 75.7,
+        "overall": 73.1
+      },
+      "w2c_seconds": 157.8,
+      "w2c_rows": 600,
+      "w2c_errors": 0,
+      "run_seconds": 815.6
+    },
+    {
+      "model": "sft-v4",
+      "seed": 1,
+      "ace_seconds": 649.3,
+      "acebench": {
+        "zh": 70.5,
+        "en": 75.5,
+        "overall": 73.0
+      },
+      "w2c_seconds": 165.5,
+      "w2c_rows": 600,
+      "w2c_errors": 0,
+      "run_seconds": 819.3
+    },
+    {
+      "model": "base-4b",
+      "seed": 1,
+      "ace_seconds": 636.1,
+      "acebench": {
+        "zh": 62.5,
+        "en": 59.5,
+        "overall": 61.0
+      },
+      "w2c_seconds": 210.8,
+      "w2c_rows": 600,
+      "w2c_errors": 0,
+      "run_seconds": 851.4
+    },
+    {
+      "model": "base-4b",
+      "seed": 2,
+      "ace_seconds": 637.8,
+      "acebench": {
+        "zh": 63.3,
+        "en": 59.3,
+        "overall": 61.3
+      },
+      "w2c_seconds": 213.0,
+      "w2c_rows": 600,
+      "w2c_errors": 0,
+      "run_seconds": 854.3
+    },
+    {
+      "model": "sft-v4",
+      "seed": 2,
+      "ace_seconds": 636.8,
+      "acebench": {
+        "zh": 70.4,
+        "en": 75.6,
+        "overall": 73.0
+      },
+      "w2c_seconds": 156.8,
+      "w2c_rows": 600,
+      "w2c_errors": 0,
+      "run_seconds": 797.2
+    }
+  ],
+  "job_seconds": 5040.2
+}

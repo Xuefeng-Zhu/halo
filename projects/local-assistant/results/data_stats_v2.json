@@ -1,0 +1,40 @@
+{
+  "nearmiss": {
+    "drop": 1700,
+    "swap": 1700,
+    "local_zh": 344
+  },
+  "w2c_decline_extra": 2500,
+  "replay": {
+    "xlam": 7000,
+    "toolace": 3000,
+    "local": 3000,
+    "when2call": 1000
+  },
+  "total": 20244,
+  "categories": {
+    "toolace_parallel": 1103,
+    "toolace_single": 1266,
+    "w2c_decline": 3017,
+    "home": 144,
+    "personal": 268,
+    "xlam_parallel_multiple": 2473,
+    "xlam_parallel": 1390,
+    "xlam_single": 3137,
+    "confirm": 300,
+    "multistep": 387,
+    "single": 583,
+    "toolace_text": 452,
+    "toolace_multiturn": 179,
+    "nearmiss_swap": 1700,
+    "w2c_ask": 483,
+    "nearmiss_drop": 1700,
+    "no_tool": 157,
+    "nearmiss_local_zh": 344,
+    "local_easy": 181,
+    "escalate": 180,
+    "parallel": 446,
+    "ask": 154,
+    "confirmed": 200
+  }
+}

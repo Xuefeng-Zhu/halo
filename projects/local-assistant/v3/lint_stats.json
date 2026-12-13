@@ -1,0 +1,43 @@
+{
+ "raw": 5360,
+ "kept": 4457,
+ "reasons": {
+  "ok": 4457,
+  "invented_id": 650,
+  "missing_not_required": 98,
+  "missing_value_was_given": 45,
+  "unparseable": 42,
+  "reason_mismatch": 17,
+  "missing_required": 13,
+  "unknown_param": 9,
+  "temporal_filter_dropped": 5,
+  "past_date_for_action": 4,
+  "ask_missing_confirm": 3,
+  "relative_date_mismatch": 3,
+  "ask_reply_bad": 3,
+  "amount_was_given": 2,
+  "type_string": 2,
+  "wrong_target": 2,
+  "confirm_no_details": 1,
+  "missing_fields": 1,
+  "enum": 1,
+  "lang_not_zh": 1,
+  "lang_not_en": 1
+ },
+ "pass_rate_by_model_cat": {
+  "deepseek-ai:ask": 0.716,
+  "deepseek-ai:confirm": 0.836,
+  "deepseek-ai:direct": 0.95,
+  "deepseek-ai:escalate": 1.0,
+  "deepseek-ai:local_easy": 1.0,
+  "deepseek-ai:no_tool": 1.0,
+  "moonshotai:ask": 0.5,
+  "moonshotai:confirm": 0.767,
+  "zai-org:ask": 0.686,
+  "zai-org:confirm": 0.7,
+  "zai-org:direct": 0.892,
+  "zai-org:escalate": 0.841,
+  "zai-org:local_easy": 1.0,
+  "zai-org:no_tool": 1.0
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "sft-v7blend-a030": {
+  "n": 600,
+  "recall_tool_call": 86.0,
+  "recall_request_for_info": 71.0,
+  "recall_cannot_answer": 88.0,
+  "accuracy": 81.66666666666667,
+  "macro_f1_3class": 81.49359525533163,
+  "macro_f1_4class": 61.12019644149872,
+  "hallucination_rate": 0.0,
+  "hallucination_n": 36,
+  "pred_dist": {
+   "cannot_answer": 213,
+   "request_for_info": 170,
+   "tool_call": 217
+  },
+  "how": {
+   "judge": 383,
+   "native_tool_call": 217
+  },
+  "confusion": {
+   "tool_call": {
+    "cannot_answer": 17,
+    "tool_call": 172,
+    "request_for_info": 11
+   },
+   "request_for_info": {
+    "request_for_info": 142,
+    "cannot_answer": 20,
+    "tool_call": 38
+   },
+   "cannot_answer": {
+    "cannot_answer": 176,
+    "request_for_info": 17,
+    "tool_call": 7
+   }
+  }
+ }
+}

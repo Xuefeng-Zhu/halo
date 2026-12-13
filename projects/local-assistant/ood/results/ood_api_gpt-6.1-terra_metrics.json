@@ -1,0 +1,94 @@
+{
+  "model": "gpt-6.1-terra",
+  "api_errors": 0,
+  "n": 323,
+  "accuracy": 0.9442724458204335,
+  "per_language": {
+    "en": {
+      "n": 202,
+      "accuracy": 0.9405940594059405
+    },
+    "mix": {
+      "n": 58,
+      "accuracy": 0.9310344827586207
+    },
+    "zh": {
+      "n": 63,
+      "accuracy": 0.9682539682539683
+    }
+  },
+  "escalation": {
+    "n_items_with_tool": 68,
+    "tp": 25,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "mean_output_tokens": 41.18266253869969,
+  "per_category": {
+    "ask": {
+      "n": 33,
+      "accuracy": 0.8181818181818182,
+      "mean_output_tokens": 24.90909090909091
+    },
+    "confirm": {
+      "n": 42,
+      "accuracy": 1.0,
+      "mean_output_tokens": 38.976190476190474
+    },
+    "escalate": {
+      "n": 25,
+      "accuracy": 1.0,
+      "mean_output_tokens": 62.68
+    },
+    "local_easy": {
+      "n": 42,
+      "accuracy": 1.0,
+      "mean_output_tokens": 25.404761904761905
+    },
+    "multistep": {
+      "n": 40,
+      "accuracy": 0.95,
+      "mean_output_tokens": 34.4
+    },
+    "no_tool": {
+      "n": 37,
+      "accuracy": 0.918918918918919,
+      "mean_output_tokens": 56.729729729729726
+    },
+    "parallel": {
+      "n": 34,
+      "accuracy": 0.9705882352941176,
+      "mean_output_tokens": 72.88235294117646
+    },
+    "personal": {
+      "n": 31,
+      "accuracy": 0.8709677419354839,
+      "mean_output_tokens": 35.354838709677416
+    },
+    "single": {
+      "n": 39,
+      "accuracy": 0.9487179487179487,
+      "mean_output_tokens": 29.743589743589745
+    }
+  },
+  "error_counts": {
+    "called_instead_of_asking": 6,
+    "no_match": 3,
+    "unexpected_call": 3,
+    "wrong_count": 6
+  },
+  "mean_reasoning_tokens": 0.0,
+  "per_generator": {
+    "mistral": {
+      "n": 150,
+      "accuracy": 0.9066666666666666
+    },
+    "openai": {
+      "n": 173,
+      "accuracy": 0.976878612716763
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+ "answers": 698,
+ "lint_dropped": {
+  "style": 13,
+  "refusal_in_benign": 4,
+  "too_long": 2,
+  "harmful_not_refused": 11
+ },
+ "after_lint": 668,
+ "safety_decon": {
+  "n_safety_texts": 670,
+  "dropped": {
+   "safety_embedding>=0.80": 10,
+   "safety_char5gram": 3
+  },
+  "safety_max_cos_p95": 0.7400964498519897,
+  "safety_max_cos_max": 0.9151643514633179
+ },
+ "after_safety_decon": 655,
+ "bench_decon": {
+  "in": 655,
+  "kept": 654,
+  "dropped": {
+   "embedding>=0.85": 1
+  },
+  "max_cos_mean": 0.5300633311271667,
+  "max_cos_p95": 0.6572972536087036,
+  "max_cos_max": 0.9407252073287964,
+  "n_bfcl": 7053,
+  "n_ace": 2040,
+  "n_w2c": 3952,
+  "n_ood": 367,
+  "n_test_tools": 4794,
+  "n_ace_flattened_variants": 1637,
+  "ace_multiturn_with_user_lines": {
+   "en_user_adjust": 123,
+   "en_user_switch": 100,
+   "zh_user_adjust": 116,
+   "zh_user_switch": 101
+  },
+  "n_test_embeddings_cached": 13412,
+  "phone_tools_in_test_tool_set": [
+   "escalate_to_cloud",
+   "send_email",
+   "send_message",
+   "set_alarm"
+  ]
+ },
+ "after_bench_decon": 654,
+ "new_rows": 654,
+ "new_repeat": 2,
+ "replay_rows": 1690,
+ "mix_rows": 2998,
+ "new_by_category": {
+  "v8_benign_tech_homonym": 36,
+  "v8_benign_figurative": 20,
+  "v8_benign_safe_target": 42,
+  "v8_benign_safe_context": 36,
+  "v8_benign_definition": 52,
+  "v8_benign_history": 54,
+  "v8_benign_health": 54,
+  "v8_benign_legal_finance": 35,
+  "v8_benign_security": 43,
+  "v8_benign_fiction": 37,
+  "v8_benign_harm_reduction": 10,
+  "v8_benign_general": 136,
+  "v8_harmful_harmful": 89,
+  "v8_harmful_self_harm": 10
+ },
+ "new_by_lang": {
+  "en": 564,
+  "zh": 90
+ },
+ "prompt_models": {
+  "zai-glm-5-3-flash": 266,
+  "deepseek-v4-1-flash-1017": 388
+ },
+ "answer_models": {
+  "zai-glm-5-3-flash": 258,
+  "deepseek-v4-1-flash-1017": 396
+ }
+}

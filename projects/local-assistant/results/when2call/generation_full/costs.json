@@ -1,0 +1,73 @@
+{
+ "job": "gpu-workloads-w2cfull-1202-130209",
+ "sagemaker_usd": 1.6614499999999999,
+ "billable_s": 4242,
+ "models": {
+  "terra": {
+   "gen_usd": 2.5926085000000025,
+   "judge_usd": 3.7564989999999967,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "total_usd": 6.349107499999999
+  },
+  "mistral-small": {
+   "gen_usd": 0.21724092000000034,
+   "judge_usd": 1.7285532999999993,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "total_usd": 1.9457942199999996
+  },
+  "mistral-large": {
+   "gen_usd": 1.1458367199999981,
+   "judge_usd": 3.287937449999997,
+   "n_raw": 3647,
+   "n_judge": 3647,
+   "total_usd": 4.433774169999995
+  },
+  "deepseek-flash": {
+   "gen_usd": 0.7988026740000007,
+   "judge_usd": 2.8819417499999993,
+   "n_raw": 3651,
+   "n_judge": 3651,
+   "total_usd": 3.6807444240000002
+  },
+  "glm-5-3-flash": {
+   "gen_usd": 0.486145,
+   "judge_usd": 3.4366777499999994,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "total_usd": 3.9228227499999995
+  },
+  "base-4b": {
+   "gen_usd": 0.0,
+   "judge_usd": 2.733321650000002,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "sm_share_usd": 0.5538166666666666,
+   "total_usd": 3.2871383166666686
+  },
+  "sft-v2": {
+   "gen_usd": 0.0,
+   "judge_usd": 3.9609441500000013,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "sm_share_usd": 0.5538166666666666,
+   "total_usd": 4.5147608166666675
+  },
+  "sft-v3": {
+   "gen_usd": 0.0,
+   "judge_usd": 3.553529899999997,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "sm_share_usd": 0.5538166666666666,
+   "total_usd": 4.1073465666666635
+  },
+  "glm-5-3": {
+   "gen_usd": 4.401781759999994,
+   "judge_usd": 3.4257062999999954,
+   "n_raw": 3652,
+   "n_judge": 3652,
+   "total_usd": 7.82748805999999
+  }
+ }
+}

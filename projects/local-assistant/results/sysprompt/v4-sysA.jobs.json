@@ -1,0 +1,16 @@
+{
+ "jobs": {
+  "ace": {
+   "name": "gpu-workloads-sysp-ace-v4-sysa-1208-083223",
+   "billable_seconds": 1362,
+   "status": "Completed",
+   "downloaded": true
+  },
+  "w2c": {
+   "name": "gpu-workloads-sysp-w2c-v4-sysa-1208-090934",
+   "billable_seconds": 550,
+   "status": "Completed",
+   "downloaded": true
+  }
+ }
+}

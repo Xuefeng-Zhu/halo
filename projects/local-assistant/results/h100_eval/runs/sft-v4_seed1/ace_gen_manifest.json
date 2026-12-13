@@ -1,0 +1,12 @@
+{
+  "ace_gen_version": 2,
+  "model": "sft-v4",
+  "url": "http://127.0.0.1:8080",
+  "model_id": "/vol/gguf/qwen35-4b-v4-Q4_K_M.gguf",
+  "max_tokens": 1024,
+  "root": "/opt/ACEBench",
+  "langs": "zh,en",
+  "cats": "normal_single_turn_single_function,normal_single_turn_parallel_function,normal_multi_turn_user_adjust,normal_multi_turn_user_switch,normal_similar_api,normal_preference,normal_atom_bool,normal_atom_enum,normal_atom_number,normal_atom_list,normal_atom_object_deep,normal_atom_object_short,special_incomplete,special_error_param,special_irrelevant",
+  "limit": 0,
+  "created_utc": "2026-12-13T22:35:03Z"
+}

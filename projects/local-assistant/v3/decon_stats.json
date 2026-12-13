@@ -1,0 +1,10 @@
+{
+ "in": 4457,
+ "kept": 4443,
+ "dropped": {
+  "ood_embedding>=0.85": 14
+ },
+ "ood_max_cos_mean": 0.6558264493942261,
+ "ood_max_cos_p95": 0.7684803009033203,
+ "ood_max_cos_max": 0.9463776350021362
+}

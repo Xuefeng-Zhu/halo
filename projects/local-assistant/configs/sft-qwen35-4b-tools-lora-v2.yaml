@@ -1,0 +1,68 @@
+# v2: continued LoRA from merged v1 to fix BFCL irrelevance (over-calling near-miss tools).
+# Mix (/mnt/halo/data/local-assistant/sft_mix_v2.jsonl, 20,244 rows): near-miss negatives 3,744 (drop 1,700 /
+#   swap 1,700 / local zh+mix 344), extra When2Call declines 2,500, replay of the v1 mix 14,000
+#   (xLAM 7k, ToolACE 3k, local 3k, When2Call 1k). See ../build_v2.py. Lower LR (5e-5), warmup 10, 1 epoch.
+# --- Model ---
+model_name_or_path: /mnt/halo/checkpoints/la-qwen35-4b-v1-merged
+text_only_model: true            # load the text tower only (Qwen3_5ForCausalLM); vision tower dropped from the export
+
+# --- Dataset ---
+dataset: /mnt/halo/data/local-assistant/sft_mix_v2.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.01
+# chat_template left unset: Qwen3.5's bundled hub template (same render vLLM serves)
+
+# --- LoRA: full attention + GatedDeltaNet projections + MLP ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj_qkv
+- in_proj_z
+- in_proj_a
+- in_proj_b
+- out_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4          # 16 packed rows x 4096 = ~65k tokens / step
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+weight_decay: 0.0
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/la-qwen35-4b-lora-v2
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 5
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 4
+attn_implementation: flash_attention_2

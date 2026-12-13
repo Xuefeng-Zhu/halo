@@ -1,0 +1,93 @@
+{
+  "n": 210,
+  "accuracy": 1.0,
+  "per_language": {
+    "en": {
+      "n": 141,
+      "accuracy": 1.0
+    },
+    "mix": {
+      "n": 28,
+      "accuracy": 1.0
+    },
+    "zh": {
+      "n": 41,
+      "accuracy": 1.0
+    }
+  },
+  "escalation": {
+    "n_items_with_tool": 118,
+    "tp": 22,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "mean_output_tokens": 34.03809523809524,
+  "per_category": {
+    "ask": {
+      "n": 12,
+      "accuracy": 1.0,
+      "mean_output_tokens": 8.666666666666666
+    },
+    "confirm": {
+      "n": 20,
+      "accuracy": 1.0,
+      "mean_output_tokens": 21.25
+    },
+    "confirmed": {
+      "n": 12,
+      "accuracy": 1.0,
+      "mean_output_tokens": 47.5
+    },
+    "escalate": {
+      "n": 22,
+      "accuracy": 1.0,
+      "mean_output_tokens": 30.136363636363637
+    },
+    "home": {
+      "n": 12,
+      "accuracy": 1.0,
+      "mean_output_tokens": 39.75
+    },
+    "local_easy": {
+      "n": 18,
+      "accuracy": 1.0,
+      "mean_output_tokens": 3.9444444444444446
+    },
+    "multistep_first": {
+      "n": 16,
+      "accuracy": 1.0,
+      "mean_output_tokens": 38.25
+    },
+    "multistep_next": {
+      "n": 16,
+      "accuracy": 1.0,
+      "mean_output_tokens": 29.875
+    },
+    "no_tool": {
+      "n": 10,
+      "accuracy": 1.0,
+      "mean_output_tokens": 10.0
+    },
+    "parallel": {
+      "n": 24,
+      "accuracy": 1.0,
+      "mean_output_tokens": 78.875
+    },
+    "personal": {
+      "n": 18,
+      "accuracy": 1.0,
+      "mean_output_tokens": 40.44444444444444
+    },
+    "single": {
+      "n": 30,
+      "accuracy": 1.0,
+      "mean_output_tokens": 34.233333333333334
+    }
+  },
+  "error_counts": {},
+  "model": "/mnt/halo/checkpoints/la-qwen35-4b-v1-merged",
+  "gen_seconds": 3.8326399326324463
+}

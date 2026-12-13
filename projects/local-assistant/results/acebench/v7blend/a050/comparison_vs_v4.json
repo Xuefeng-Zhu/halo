@@ -1,0 +1,288 @@
+{
+  "variant": "a050",
+  "overall": {
+    "blend": 76.45,
+    "v4": 72.85,
+    "v6": 74.9,
+    "delta_vs_v4": 3.6,
+    "delta_vs_v6": 1.55
+  },
+  "error_param": {
+    "blend": 48.0,
+    "v4": 40.0,
+    "v6": 52.0,
+    "delta_vs_v4": 8.0,
+    "delta_vs_v6": -4.0
+  },
+  "categories": {
+    "en/normal_single_turn_single_function": {
+      "blend": 79.0,
+      "v4": 74.0,
+      "v6": 76.0,
+      "delta_vs_v4": 5.0,
+      "delta_vs_v6": 3.0
+    },
+    "en/normal_single_turn_parallel_function": {
+      "blend": 66.0,
+      "v4": 66.0,
+      "v6": 61.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 5.0
+    },
+    "en/normal_multi_turn_user_adjust": {
+      "blend": 54.0,
+      "v4": 54.0,
+      "v6": 56.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": -2.0
+    },
+    "en/normal_multi_turn_user_switch": {
+      "blend": 62.0,
+      "v4": 60.0,
+      "v6": 56.0,
+      "delta_vs_v4": 2.0,
+      "delta_vs_v6": 6.0
+    },
+    "en/normal_similar_api": {
+      "blend": 76.0,
+      "v4": 82.0,
+      "v6": 78.0,
+      "delta_vs_v4": -6.0,
+      "delta_vs_v6": -2.0
+    },
+    "en/normal_preference": {
+      "blend": 70.0,
+      "v4": 70.0,
+      "v6": 64.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    },
+    "en/normal_atom_bool": {
+      "blend": 88.0,
+      "v4": 88.0,
+      "v6": 82.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    },
+    "en/normal_atom_enum": {
+      "blend": 96.0,
+      "v4": 96.0,
+      "v6": 96.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 0.0
+    },
+    "en/normal_atom_number": {
+      "blend": 92.0,
+      "v4": 94.0,
+      "v6": 96.0,
+      "delta_vs_v4": -2.0,
+      "delta_vs_v6": -4.0
+    },
+    "en/normal_atom_list": {
+      "blend": 96.0,
+      "v4": 96.0,
+      "v6": 94.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 2.0
+    },
+    "en/normal_atom_object_deep": {
+      "blend": 70.0,
+      "v4": 72.0,
+      "v6": 64.0,
+      "delta_vs_v4": -2.0,
+      "delta_vs_v6": 6.0
+    },
+    "en/normal_atom_object_short": {
+      "blend": 90.0,
+      "v4": 84.0,
+      "v6": 92.0,
+      "delta_vs_v4": 6.0,
+      "delta_vs_v6": -2.0
+    },
+    "en/special_incomplete": {
+      "blend": 74.0,
+      "v4": 74.0,
+      "v6": 68.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    },
+    "en/special_error_param": {
+      "blend": 50.0,
+      "v4": 40.0,
+      "v6": 60.0,
+      "delta_vs_v4": 10.0,
+      "delta_vs_v6": -10.0
+    },
+    "en/special_irrelevant": {
+      "blend": 98.0,
+      "v4": 96.0,
+      "v6": 100.0,
+      "delta_vs_v4": 2.0,
+      "delta_vs_v6": -2.0
+    },
+    "zh/normal_single_turn_single_function": {
+      "blend": 72.0,
+      "v4": 65.0,
+      "v6": 71.0,
+      "delta_vs_v4": 7.0,
+      "delta_vs_v6": 1.0
+    },
+    "zh/normal_single_turn_parallel_function": {
+      "blend": 44.0,
+      "v4": 47.0,
+      "v6": 38.0,
+      "delta_vs_v4": -3.0,
+      "delta_vs_v6": 6.0
+    },
+    "zh/normal_multi_turn_user_adjust": {
+      "blend": 72.0,
+      "v4": 56.0,
+      "v6": 68.0,
+      "delta_vs_v4": 16.0,
+      "delta_vs_v6": 4.0
+    },
+    "zh/normal_multi_turn_user_switch": {
+      "blend": 60.0,
+      "v4": 50.0,
+      "v6": 52.0,
+      "delta_vs_v4": 10.0,
+      "delta_vs_v6": 8.0
+    },
+    "zh/normal_similar_api": {
+      "blend": 80.0,
+      "v4": 76.0,
+      "v6": 76.0,
+      "delta_vs_v4": 4.0,
+      "delta_vs_v6": 4.0
+    },
+    "zh/normal_preference": {
+      "blend": 78.0,
+      "v4": 78.0,
+      "v6": 72.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    },
+    "zh/normal_atom_bool": {
+      "blend": 90.0,
+      "v4": 78.0,
+      "v6": 88.0,
+      "delta_vs_v4": 12.0,
+      "delta_vs_v6": 2.0
+    },
+    "zh/normal_atom_enum": {
+      "blend": 92.0,
+      "v4": 86.0,
+      "v6": 90.0,
+      "delta_vs_v4": 6.0,
+      "delta_vs_v6": 2.0
+    },
+    "zh/normal_atom_number": {
+      "blend": 96.0,
+      "v4": 98.0,
+      "v6": 94.0,
+      "delta_vs_v4": -2.0,
+      "delta_vs_v6": 2.0
+    },
+    "zh/normal_atom_list": {
+      "blend": 94.0,
+      "v4": 76.0,
+      "v6": 98.0,
+      "delta_vs_v4": 18.0,
+      "delta_vs_v6": -4.0
+    },
+    "zh/normal_atom_object_deep": {
+      "blend": 86.0,
+      "v4": 76.0,
+      "v6": 80.0,
+      "delta_vs_v4": 10.0,
+      "delta_vs_v6": 6.0
+    },
+    "zh/normal_atom_object_short": {
+      "blend": 82.0,
+      "v4": 72.0,
+      "v6": 84.0,
+      "delta_vs_v4": 10.0,
+      "delta_vs_v6": -2.0
+    },
+    "zh/special_incomplete": {
+      "blend": 64.0,
+      "v4": 62.0,
+      "v6": 62.0,
+      "delta_vs_v4": 2.0,
+      "delta_vs_v6": 2.0
+    },
+    "zh/special_error_param": {
+      "blend": 46.0,
+      "v4": 40.0,
+      "v6": 44.0,
+      "delta_vs_v4": 6.0,
+      "delta_vs_v6": 2.0
+    },
+    "zh/special_irrelevant": {
+      "blend": 100.0,
+      "v4": 100.0,
+      "v6": 100.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 0.0
+    }
+  },
+  "preference": {
+    "en": {
+      "blend": 70.0,
+      "v4": 70.0,
+      "v6": 64.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    },
+    "zh": {
+      "blend": 78.0,
+      "v4": 78.0,
+      "v6": 72.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    }
+  },
+  "incomplete": {
+    "en": {
+      "blend": 74.0,
+      "v4": 74.0,
+      "v6": 68.0,
+      "delta_vs_v4": 0.0,
+      "delta_vs_v6": 6.0
+    },
+    "zh": {
+      "blend": 64.0,
+      "v4": 62.0,
+      "v6": 62.0,
+      "delta_vs_v4": 2.0,
+      "delta_vs_v6": 2.0
+    }
+  },
+  "drops_gt_3_vs_v4": [
+    "en/normal_similar_api"
+  ],
+  "w2c": {
+    "refuse": {
+      "blend": 88.5,
+      "v4": 84.0,
+      "v6": 91.0,
+      "delta_vs_v4": 4.5,
+      "delta_vs_v6": -2.5
+    },
+    "ask": {
+      "blend": 71.0,
+      "v4": 75.0,
+      "v6": 66.0,
+      "delta_vs_v4": -4.0,
+      "delta_vs_v6": 5.0
+    },
+    "accuracy": {
+      "blend": 81.5,
+      "v4": 81.16666666666667,
+      "v6": 80.83333333333333,
+      "delta_vs_v4": 0.33333333333333,
+      "delta_vs_v6": 0.66666666666667
+    }
+  },
+  "decision": "keep_v4"
+}

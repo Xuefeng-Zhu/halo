@@ -1,0 +1,67 @@
+# LoRA from merged v4, with 16 packed sequences per optimizer step.
+# --- Model ---
+model_name_or_path: /opt/ml/input/data/init
+text_only_model: true            # load the text tower only (Qwen3_5ForCausalLM); vision tower dropped from the export
+
+# --- Dataset ---
+dataset: /opt/ml/input/data/train/sft_mix_v5.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.01
+# chat_template left unset: Qwen3.5's bundled hub template (same render vLLM serves)
+
+# --- LoRA: full attention + GatedDeltaNet projections + MLP ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj_qkv
+- in_proj_z
+- in_proj_a
+- in_proj_b
+- out_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+bf16: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16          # 16 packed rows x 4096 = ~65k tokens / step
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 3.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 5
+weight_decay: 0.0
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /opt/ml/checkpoints
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 2
+save_only_model: false
+
+# --- Logging ---
+logging_steps: 5
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+attn_implementation: sdpa

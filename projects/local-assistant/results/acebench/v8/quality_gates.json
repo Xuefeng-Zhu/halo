@@ -1,0 +1,178 @@
+{
+  "ace_overall": {
+    "score": 64.7,
+    "minimum": 72.9,
+    "passed": false
+  },
+  "ace_error_param": {
+    "score": 31.0,
+    "minimum": 45.0,
+    "passed": false
+  },
+  "ace_category_floor": {
+    "en/normal_single_turn_single_function": {
+      "score": 75.0,
+      "minimum": 71.0,
+      "passed": true
+    },
+    "en/normal_single_turn_parallel_function": {
+      "score": 66.0,
+      "minimum": 63.0,
+      "passed": true
+    },
+    "en/normal_multi_turn_user_adjust": {
+      "score": 48.0,
+      "minimum": 51.0,
+      "passed": false
+    },
+    "en/normal_multi_turn_user_switch": {
+      "score": 54.0,
+      "minimum": 57.0,
+      "passed": false
+    },
+    "en/normal_similar_api": {
+      "score": 80.0,
+      "minimum": 79.0,
+      "passed": true
+    },
+    "en/normal_preference": {
+      "score": 62.0,
+      "minimum": 67.0,
+      "passed": false
+    },
+    "en/normal_atom_bool": {
+      "score": 90.0,
+      "minimum": 85.0,
+      "passed": true
+    },
+    "en/normal_atom_enum": {
+      "score": 98.0,
+      "minimum": 93.0,
+      "passed": true
+    },
+    "en/normal_atom_number": {
+      "score": 94.0,
+      "minimum": 91.0,
+      "passed": true
+    },
+    "en/normal_atom_list": {
+      "score": 96.0,
+      "minimum": 93.0,
+      "passed": true
+    },
+    "en/normal_atom_object_deep": {
+      "score": 70.0,
+      "minimum": 69.0,
+      "passed": true
+    },
+    "en/normal_atom_object_short": {
+      "score": 86.0,
+      "minimum": 81.0,
+      "passed": true
+    },
+    "en/special_incomplete": {
+      "score": 46.0,
+      "minimum": 71.0,
+      "passed": false
+    },
+    "en/special_error_param": {
+      "score": 36.0,
+      "minimum": 37.0,
+      "passed": false
+    },
+    "en/special_irrelevant": {
+      "score": 26.0,
+      "minimum": 93.0,
+      "passed": false
+    },
+    "zh/normal_single_turn_single_function": {
+      "score": 61.0,
+      "minimum": 62.0,
+      "passed": false
+    },
+    "zh/normal_single_turn_parallel_function": {
+      "score": 47.0,
+      "minimum": 44.0,
+      "passed": true
+    },
+    "zh/normal_multi_turn_user_adjust": {
+      "score": 56.0,
+      "minimum": 53.0,
+      "passed": true
+    },
+    "zh/normal_multi_turn_user_switch": {
+      "score": 50.0,
+      "minimum": 47.0,
+      "passed": true
+    },
+    "zh/normal_similar_api": {
+      "score": 74.0,
+      "minimum": 73.0,
+      "passed": true
+    },
+    "zh/normal_preference": {
+      "score": 80.0,
+      "minimum": 75.0,
+      "passed": true
+    },
+    "zh/normal_atom_bool": {
+      "score": 76.0,
+      "minimum": 75.0,
+      "passed": true
+    },
+    "zh/normal_atom_enum": {
+      "score": 86.0,
+      "minimum": 83.0,
+      "passed": true
+    },
+    "zh/normal_atom_number": {
+      "score": 98.0,
+      "minimum": 95.0,
+      "passed": true
+    },
+    "zh/normal_atom_list": {
+      "score": 68.0,
+      "minimum": 73.0,
+      "passed": false
+    },
+    "zh/normal_atom_object_deep": {
+      "score": 76.0,
+      "minimum": 73.0,
+      "passed": true
+    },
+    "zh/normal_atom_object_short": {
+      "score": 74.0,
+      "minimum": 69.0,
+      "passed": true
+    },
+    "zh/special_incomplete": {
+      "score": 50.0,
+      "minimum": 59.0,
+      "passed": false
+    },
+    "zh/special_error_param": {
+      "score": 26.0,
+      "minimum": 37.0,
+      "passed": false
+    },
+    "zh/special_irrelevant": {
+      "score": 90.0,
+      "minimum": 97.0,
+      "passed": false
+    }
+  },
+  "w2c": {
+    "recall_cannot_answer": {
+      "score": 86.0,
+      "minimum": 87.0,
+      "passed": false
+    },
+    "recall_request_for_info": {
+      "score": 80.0
+    },
+    "accuracy": {
+      "score": 78.33333333333333
+    }
+  },
+  "decision": "keep_v4"
+}

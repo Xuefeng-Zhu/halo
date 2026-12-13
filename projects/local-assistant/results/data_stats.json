@@ -1,0 +1,110 @@
+{
+  "xlam": {
+    "raw": 60000,
+    "bfcl_contaminated_dropped": 152,
+    "duplicates_dropped": 440,
+    "clean": 59408,
+    "categories_clean": {
+      "xlam_parallel": 11037,
+      "xlam_single": 27987,
+      "xlam_parallel_multiple": 20384
+    }
+  },
+  "toolace": {
+    "raw": 10364,
+    "bfcl_contaminated_dropped": 4,
+    "duplicates_dropped": 3,
+    "clean": 10357,
+    "categories_clean": {
+      "toolace_multiturn": 619,
+      "toolace_single": 4280,
+      "toolace_parallel": 3924,
+      "toolace_text": 1534
+    }
+  },
+  "when2call": {
+    "raw": 15000,
+    "bfcl_contaminated_dropped": 3,
+    "duplicates_dropped": 163,
+    "clean": 14834,
+    "categories_clean": {
+      "w2c_decline": 7591,
+      "w2c_ask": 7243
+    }
+  },
+  "local": {
+    "raw": 8000,
+    "bfcl_contaminated_dropped": 0,
+    "duplicates_dropped": 2,
+    "clean": 7998,
+    "categories_clean": {
+      "local_easy": 523,
+      "parallel": 1194,
+      "single": 1547,
+      "escalate": 469,
+      "confirmed": 587,
+      "multistep": 998,
+      "home": 400,
+      "ask": 421,
+      "confirm": 780,
+      "personal": 688,
+      "no_tool": 391
+    }
+  },
+  "mix": {
+    "toolace": 10357,
+    "local": 7998,
+    "xlam": 24000,
+    "when2call": 3500
+  },
+  "mix_categories": {
+    "toolace_parallel": 3924,
+    "local_easy": 523,
+    "toolace_multiturn": 619,
+    "xlam_single": 10800,
+    "xlam_parallel": 4721,
+    "xlam_parallel_multiple": 8479,
+    "toolace_single": 4280,
+    "confirmed": 587,
+    "single": 1547,
+    "toolace_text": 1534,
+    "multistep": 998,
+    "w2c_decline": 1788,
+    "personal": 688,
+    "parallel": 1194,
+    "no_tool": 391,
+    "confirm": 780,
+    "home": 400,
+    "w2c_ask": 1712,
+    "ask": 421,
+    "escalate": 469
+  },
+  "mix_total": 45855,
+  "local_test": {
+    "n": 210,
+    "categories": {
+      "single": 30,
+      "home": 12,
+      "personal": 18,
+      "parallel": 24,
+      "confirm": 20,
+      "confirmed": 12,
+      "multistep_first": 16,
+      "multistep_next": 16,
+      "ask": 12,
+      "no_tool": 10,
+      "escalate": 22,
+      "local_easy": 18
+    },
+    "languages": {
+      "mix": 28,
+      "en": 141,
+      "zh": 41
+    }
+  },
+  "local_train_languages": {
+    "zh": 1459,
+    "en": 5568,
+    "mix": 971
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "ministral-3b-latest": 0.026879400000000008,
+ "gpt-6-luna": 0.027443100000000054,
+ "ministral-8b-latest": 0.043909350000000014,
+ "ministral-14b-latest": 0.05598420000000005,
+ "mistral-small-latest": 0.05456898000000021,
+ "mistral-large-latest": 0.25415879999999985,
+ "gpt-6.1-terra": 0.2448309999999999,
+ "gpt-6.2-sol": 0.5803820000000008
+}

@@ -114,3 +114,14 @@ keys/
 
 # Halo Competition: raw agent sessions stay out of git; the manifest says where the redacted archive goes
 /trajectories/
+
+# local benchmark prompt files
+projects/local-assistant/results/when2call/prompts.bin
+projects/local-assistant/results/when2call/prompts.jsonl
+projects/local-assistant/results/when2call/sample600.bin
+projects/local-assistant/results/when2call/sample600.jsonl
+projects/local-assistant/results/when2call/sample600/
+
+# v4 generation artifacts (datasets stay in the work dir / S3)
+projects/local-assistant/v4/*.jsonl
+projects/local-assistant/v4/data/

@@ -1,0 +1,7 @@
+{
+ "job": "gpu-workloads-w2cfull-1202-130209",
+ "billable_s": 4242,
+ "usd": 1.6614499999999999,
+ "rate": 1.41,
+ "instance": "ml.g5.xlarge"
+}

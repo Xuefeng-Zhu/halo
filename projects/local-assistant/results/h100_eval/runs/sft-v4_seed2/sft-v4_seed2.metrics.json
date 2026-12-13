@@ -1,0 +1,39 @@
+{
+ "sft-v4_seed2": {
+  "n": 600,
+  "recall_tool_call": 84.5,
+  "recall_request_for_info": 75.0,
+  "recall_cannot_answer": 83.0,
+  "accuracy": 80.83333333333333,
+  "macro_f1_3class": 80.79337561534938,
+  "macro_f1_4class": 60.59503171151203,
+  "hallucination_rate": 0.0,
+  "hallucination_n": 36,
+  "pred_dist": {
+   "cannot_answer": 201,
+   "request_for_info": 193,
+   "tool_call": 206
+  },
+  "how": {
+   "judge": 394,
+   "native_tool_call": 206
+  },
+  "confusion": {
+   "tool_call": {
+    "cannot_answer": 14,
+    "tool_call": 169,
+    "request_for_info": 17
+   },
+   "request_for_info": {
+    "request_for_info": 150,
+    "cannot_answer": 21,
+    "tool_call": 29
+   },
+   "cannot_answer": {
+    "cannot_answer": 166,
+    "request_for_info": 26,
+    "tool_call": 8
+   }
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "in": 4443,
+ "checked": 4443,
+ "agree": 1568,
+ "kept": 1568,
+ "agree_rate_by_model_cat": {
+  "deepseek-ai:ask": "74/541",
+  "deepseek-ai:confirm": "71/921",
+  "deepseek-ai:direct": "407/533",
+  "deepseek-ai:escalate": "136/183",
+  "deepseek-ai:local_easy": "280/372",
+  "deepseek-ai:no_tool": "41/226",
+  "moonshotai:ask": "2/35",
+  "moonshotai:confirm": "14/69",
+  "zai-org:ask": "45/315",
+  "zai-org:confirm": "29/518",
+  "zai-org:direct": "192/309",
+  "zai-org:escalate": "64/95",
+  "zai-org:local_easy": "169/205",
+  "zai-org:no_tool": "44/121"
+ },
+ "disagree_actions": {
+  "confirm->None": 1272,
+  "ask->None": 691,
+  "no_tool->None": 254,
+  "direct->None": 210,
+  "local_easy->None": 126,
+  "confirm->call": 121,
+  "escalate->None": 78,
+  "ask->call": 75,
+  "direct->call": 30,
+  "no_tool->call": 7,
+  "ask->confirm": 4,
+  "direct->ask": 3,
+  "local_easy->escalate": 2,
+  "confirm->ask": 1,
+  "no_tool->ask": 1
+ },
+ "cost_by_model_usd": {
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": 2.047,
+  "Qwen/Qwen3-Embedding-8B": 0.0014,
+  "zai-org/GLM-5.3-Flash": 0.6037,
+  "moonshotai/Kimi-K3.1-Pro": 0.7674,
+  "mistral-large-latest": 9.3479
+ }
+}

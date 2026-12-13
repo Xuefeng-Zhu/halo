@@ -1,0 +1,93 @@
+{
+  "model": "/mnt/halo/checkpoints/la-qwen35-4b-v3-merged",
+  "scoring_model_name_for_underscore_to_dot": "gpt-4o-2024-11-20-FC",
+  "bfcl_categories": [
+    "irrelevance",
+    "multiple",
+    "parallel",
+    "parallel_multiple",
+    "simple_java",
+    "simple_javascript",
+    "simple_python"
+  ],
+  "enable_thinking": false,
+  "max_new_tokens": 1024,
+  "decoding": "greedy",
+  "n": 35,
+  "overall_accuracy": 0.9428571428571428,
+  "mean_tokens": 81.77142857142857,
+  "gen_seconds": null,
+  "load_seconds": null,
+  "categories": {
+    "irrelevance": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "n": 5,
+      "mean_tokens": 21.6,
+      "tokens_per_correct": 21.6,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "multiple": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "n": 5,
+      "mean_tokens": 49.8,
+      "tokens_per_correct": 49.8,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "parallel": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "n": 5,
+      "mean_tokens": 133.0,
+      "tokens_per_correct": 133.0,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "parallel_multiple": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "n": 5,
+      "mean_tokens": 196.2,
+      "tokens_per_correct": 196.2,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "simple_java": {
+      "accuracy": 0.8,
+      "correct": 4,
+      "n": 5,
+      "mean_tokens": 56.6,
+      "tokens_per_correct": 70.75,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "simple_javascript": {
+      "accuracy": 0.8,
+      "correct": 4,
+      "n": 5,
+      "mean_tokens": 51.6,
+      "tokens_per_correct": 64.5,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "simple_python": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "n": 5,
+      "mean_tokens": 63.6,
+      "tokens_per_correct": 63.6,
+      "truncated_frac": 0.0,
+      "thinking_leaked_frac": 0.0
+    },
+    "simple": {
+      "accuracy": 0.8666666666666667,
+      "correct": 13,
+      "n": 15,
+      "mean_tokens": 57.266666666666666,
+      "note": "micro-average of simple_python + simple_java + simple_javascript"
+    }
+  }
+}

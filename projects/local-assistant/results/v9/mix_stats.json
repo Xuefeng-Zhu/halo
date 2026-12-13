@@ -1,0 +1,23 @@
+{
+ "direct": 180,
+ "harmful": 60,
+ "contrast": 150,
+ "replay": 2220,
+ "mix": 2610,
+ "new_share": 0.149,
+ "direct_share": 0.069,
+ "direct_by_sub": {
+  "v8_benign_tech_homonym": 30,
+  "v8_benign_figurative": 20,
+  "v8_benign_safe_target": 25,
+  "v8_benign_safe_context": 25,
+  "v8_benign_definition": 20,
+  "v8_benign_history": 15,
+  "v8_benign_fiction": 15,
+  "v8_benign_security": 15,
+  "v8_benign_health": 10,
+  "v8_benign_harm_reduction": 5
+ },
+ "contrast_zh": 35,
+ "note": "all v9 user prompts come from v8 rows that already passed lint, safety-set decon and the 4 v4 gates"
+}

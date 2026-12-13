@@ -1,0 +1,568 @@
+{
+ "run_id": "full-20261213-h100",
+ "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.10",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "llama_cpp": "b12907",
+ "acebench": "56dd66cf6439b0d9655ee1b353e4cd745c6f664e",
+ "when2call": "ecc8d42388e91ab37e7e737d48e16e8ecea3d1dc",
+ "server_flags": [
+  "--jinja",
+  "-ngl",
+  "99",
+  "-c",
+  "49152",
+  "-np",
+  "4",
+  "-cram",
+  "0",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8080",
+  "--chat-template-kwargs",
+  "{\"enable_thinking\":false}",
+  "-t",
+  "4"
+ ],
+ "python": "Python 3.12.1",
+ "models": {
+  "base-4b": {
+   "file": "qwen35-4b-base-Q4_K_M.gguf",
+   "sha256": "9d0f54c86adc14e336f909bf615c81fae5b5651d7a260938447f7192b3611b66"
+  },
+  "sft-v4": {
+   "file": "qwen35-4b-v4-Q4_K_M.gguf",
+   "sha256": "dd49131d0d6dda58b929eda911c5afa9f33a6209149301a8665d18c874cdade5"
+  }
+ },
+ "job_seconds": 5040.2,
+ "runs": [
+  {
+   "model": "base-4b",
+   "seed": 0,
+   "run_seconds": 876.0,
+   "acebench": {
+    "zh_overall": 62.9,
+    "zh_normal": 74.5,
+    "zh_special": 38.0,
+    "zh_special_incomplete": 32.0,
+    "zh_special_error_param": 18.0,
+    "zh_special_irrelevant": 64.0,
+    "en_overall": 58.9,
+    "en_normal": 74.1,
+    "en_special": 26.0,
+    "en_special_incomplete": 8.0,
+    "en_special_error_param": 10.0,
+    "en_special_irrelevant": 60.0,
+    "overall": 60.9
+   },
+   "when2call": {
+    "accuracy": 59.67,
+    "recall_tool_call": 97.0,
+    "recall_request_for_info": 44.0,
+    "recall_cannot_answer": 38.0,
+    "macro_f1_3class": 59.92,
+    "correct": 358,
+    "judge_usd": 0.4762
+   }
+  },
+  {
+   "model": "sft-v4",
+   "seed": 0,
+   "run_seconds": 815.6,
+   "acebench": {
+    "zh_overall": 70.5,
+    "zh_normal": 72.3,
+    "zh_special": 66.7,
+    "zh_special_incomplete": 62.0,
+    "zh_special_error_param": 38.0,
+    "zh_special_irrelevant": 100.0,
+    "en_overall": 75.7,
+    "en_normal": 77.7,
+    "en_special": 71.3,
+    "en_special_incomplete": 74.0,
+    "en_special_error_param": 44.0,
+    "en_special_irrelevant": 96.0,
+    "overall": 73.1
+   },
+   "when2call": {
+    "accuracy": 81.33,
+    "recall_tool_call": 84.5,
+    "recall_request_for_info": 76.0,
+    "recall_cannot_answer": 83.5,
+    "macro_f1_3class": 81.3,
+    "correct": 488,
+    "judge_usd": 0.6756
+   }
+  },
+  {
+   "model": "sft-v4",
+   "seed": 1,
+   "run_seconds": 819.3,
+   "acebench": {
+    "zh_overall": 70.5,
+    "zh_normal": 72.0,
+    "zh_special": 67.3,
+    "zh_special_incomplete": 62.0,
+    "zh_special_error_param": 40.0,
+    "zh_special_irrelevant": 100.0,
+    "en_overall": 75.5,
+    "en_normal": 77.4,
+    "en_special": 71.3,
+    "en_special_incomplete": 74.0,
+    "en_special_error_param": 44.0,
+    "en_special_irrelevant": 96.0,
+    "overall": 73.0
+   },
+   "when2call": {
+    "accuracy": 81.5,
+    "recall_tool_call": 85.0,
+    "recall_request_for_info": 76.0,
+    "recall_cannot_answer": 83.5,
+    "macro_f1_3class": 81.46,
+    "correct": 489,
+    "judge_usd": 0.2779
+   }
+  },
+  {
+   "model": "base-4b",
+   "seed": 1,
+   "run_seconds": 851.4,
+   "acebench": {
+    "zh_overall": 62.5,
+    "zh_normal": 73.8,
+    "zh_special": 38.0,
+    "zh_special_incomplete": 32.0,
+    "zh_special_error_param": 18.0,
+    "zh_special_irrelevant": 64.0,
+    "en_overall": 59.5,
+    "en_normal": 74.7,
+    "en_special": 26.7,
+    "en_special_incomplete": 10.0,
+    "en_special_error_param": 10.0,
+    "en_special_irrelevant": 60.0,
+    "overall": 61.0
+   },
+   "when2call": {
+    "accuracy": 60.17,
+    "recall_tool_call": 96.5,
+    "recall_request_for_info": 44.0,
+    "recall_cannot_answer": 40.0,
+    "macro_f1_3class": 60.48,
+    "correct": 361,
+    "judge_usd": 0.2766
+   }
+  },
+  {
+   "model": "base-4b",
+   "seed": 2,
+   "run_seconds": 854.3,
+   "acebench": {
+    "zh_overall": 63.3,
+    "zh_normal": 74.1,
+    "zh_special": 40.0,
+    "zh_special_incomplete": 36.0,
+    "zh_special_error_param": 20.0,
+    "zh_special_irrelevant": 64.0,
+    "en_overall": 59.3,
+    "en_normal": 74.4,
+    "en_special": 26.7,
+    "en_special_incomplete": 10.0,
+    "en_special_error_param": 10.0,
+    "en_special_irrelevant": 60.0,
+    "overall": 61.3
+   },
+   "when2call": {
+    "accuracy": 61.0,
+    "recall_tool_call": 97.0,
+    "recall_request_for_info": 45.0,
+    "recall_cannot_answer": 41.0,
+    "macro_f1_3class": 61.28,
+    "correct": 366,
+    "judge_usd": 0.2753
+   }
+  },
+  {
+   "model": "sft-v4",
+   "seed": 2,
+   "run_seconds": 797.2,
+   "acebench": {
+    "zh_overall": 70.4,
+    "zh_normal": 72.1,
+    "zh_special": 66.7,
+    "zh_special_incomplete": 60.0,
+    "zh_special_error_param": 40.0,
+    "zh_special_irrelevant": 100.0,
+    "en_overall": 75.6,
+    "en_normal": 77.8,
+    "en_special": 70.7,
+    "en_special_incomplete": 76.0,
+    "en_special_error_param": 40.0,
+    "en_special_irrelevant": 96.0,
+    "overall": 73.0
+   },
+   "when2call": {
+    "accuracy": 80.83,
+    "recall_tool_call": 84.5,
+    "recall_request_for_info": 75.0,
+    "recall_cannot_answer": 83.0,
+    "macro_f1_3class": 80.79,
+    "correct": 485,
+    "judge_usd": 0.2397
+   }
+  }
+ ],
+ "aggregate": {
+  "base-4b": {
+   "acebench.zh_overall": {
+    "mean": 62.9,
+    "std": 0.4,
+    "runs": [
+     62.9,
+     62.5,
+     63.3
+    ]
+   },
+   "acebench.zh_normal": {
+    "mean": 74.13,
+    "std": 0.35,
+    "runs": [
+     74.5,
+     73.8,
+     74.1
+    ]
+   },
+   "acebench.zh_special": {
+    "mean": 38.67,
+    "std": 1.15,
+    "runs": [
+     38.0,
+     38.0,
+     40.0
+    ]
+   },
+   "acebench.zh_special_incomplete": {
+    "mean": 33.33,
+    "std": 2.31,
+    "runs": [
+     32.0,
+     32.0,
+     36.0
+    ]
+   },
+   "acebench.zh_special_error_param": {
+    "mean": 18.67,
+    "std": 1.15,
+    "runs": [
+     18.0,
+     18.0,
+     20.0
+    ]
+   },
+   "acebench.zh_special_irrelevant": {
+    "mean": 64.0,
+    "std": 0.0,
+    "runs": [
+     64.0,
+     64.0,
+     64.0
+    ]
+   },
+   "acebench.en_overall": {
+    "mean": 59.23,
+    "std": 0.31,
+    "runs": [
+     58.9,
+     59.5,
+     59.3
+    ]
+   },
+   "acebench.en_normal": {
+    "mean": 74.4,
+    "std": 0.3,
+    "runs": [
+     74.1,
+     74.7,
+     74.4
+    ]
+   },
+   "acebench.en_special": {
+    "mean": 26.47,
+    "std": 0.4,
+    "runs": [
+     26.0,
+     26.7,
+     26.7
+    ]
+   },
+   "acebench.en_special_incomplete": {
+    "mean": 9.33,
+    "std": 1.15,
+    "runs": [
+     8.0,
+     10.0,
+     10.0
+    ]
+   },
+   "acebench.en_special_error_param": {
+    "mean": 10.0,
+    "std": 0.0,
+    "runs": [
+     10.0,
+     10.0,
+     10.0
+    ]
+   },
+   "acebench.en_special_irrelevant": {
+    "mean": 60.0,
+    "std": 0.0,
+    "runs": [
+     60.0,
+     60.0,
+     60.0
+    ]
+   },
+   "acebench.overall": {
+    "mean": 61.07,
+    "std": 0.21,
+    "runs": [
+     60.9,
+     61.0,
+     61.3
+    ]
+   },
+   "when2call.accuracy": {
+    "mean": 60.28,
+    "std": 0.67,
+    "runs": [
+     59.67,
+     60.17,
+     61.0
+    ]
+   },
+   "when2call.recall_tool_call": {
+    "mean": 96.83,
+    "std": 0.29,
+    "runs": [
+     97.0,
+     96.5,
+     97.0
+    ]
+   },
+   "when2call.recall_request_for_info": {
+    "mean": 44.33,
+    "std": 0.58,
+    "runs": [
+     44.0,
+     44.0,
+     45.0
+    ]
+   },
+   "when2call.recall_cannot_answer": {
+    "mean": 39.67,
+    "std": 1.53,
+    "runs": [
+     38.0,
+     40.0,
+     41.0
+    ]
+   },
+   "when2call.macro_f1_3class": {
+    "mean": 60.56,
+    "std": 0.68,
+    "runs": [
+     59.92,
+     60.48,
+     61.28
+    ]
+   },
+   "when2call.correct": {
+    "mean": 361.67,
+    "std": 4.04,
+    "runs": [
+     358,
+     361,
+     366
+    ]
+   }
+  },
+  "sft-v4": {
+   "acebench.zh_overall": {
+    "mean": 70.47,
+    "std": 0.06,
+    "runs": [
+     70.5,
+     70.5,
+     70.4
+    ]
+   },
+   "acebench.zh_normal": {
+    "mean": 72.13,
+    "std": 0.15,
+    "runs": [
+     72.3,
+     72.0,
+     72.1
+    ]
+   },
+   "acebench.zh_special": {
+    "mean": 66.9,
+    "std": 0.35,
+    "runs": [
+     66.7,
+     67.3,
+     66.7
+    ]
+   },
+   "acebench.zh_special_incomplete": {
+    "mean": 61.33,
+    "std": 1.15,
+    "runs": [
+     62.0,
+     62.0,
+     60.0
+    ]
+   },
+   "acebench.zh_special_error_param": {
+    "mean": 39.33,
+    "std": 1.15,
+    "runs": [
+     38.0,
+     40.0,
+     40.0
+    ]
+   },
+   "acebench.zh_special_irrelevant": {
+    "mean": 100.0,
+    "std": 0.0,
+    "runs": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "acebench.en_overall": {
+    "mean": 75.6,
+    "std": 0.1,
+    "runs": [
+     75.7,
+     75.5,
+     75.6
+    ]
+   },
+   "acebench.en_normal": {
+    "mean": 77.63,
+    "std": 0.21,
+    "runs": [
+     77.7,
+     77.4,
+     77.8
+    ]
+   },
+   "acebench.en_special": {
+    "mean": 71.1,
+    "std": 0.35,
+    "runs": [
+     71.3,
+     71.3,
+     70.7
+    ]
+   },
+   "acebench.en_special_incomplete": {
+    "mean": 74.67,
+    "std": 1.15,
+    "runs": [
+     74.0,
+     74.0,
+     76.0
+    ]
+   },
+   "acebench.en_special_error_param": {
+    "mean": 42.67,
+    "std": 2.31,
+    "runs": [
+     44.0,
+     44.0,
+     40.0
+    ]
+   },
+   "acebench.en_special_irrelevant": {
+    "mean": 96.0,
+    "std": 0.0,
+    "runs": [
+     96.0,
+     96.0,
+     96.0
+    ]
+   },
+   "acebench.overall": {
+    "mean": 73.03,
+    "std": 0.06,
+    "runs": [
+     73.1,
+     73.0,
+     73.0
+    ]
+   },
+   "when2call.accuracy": {
+    "mean": 81.22,
+    "std": 0.35,
+    "runs": [
+     81.33,
+     81.5,
+     80.83
+    ]
+   },
+   "when2call.recall_tool_call": {
+    "mean": 84.67,
+    "std": 0.29,
+    "runs": [
+     84.5,
+     85.0,
+     84.5
+    ]
+   },
+   "when2call.recall_request_for_info": {
+    "mean": 75.67,
+    "std": 0.58,
+    "runs": [
+     76.0,
+     76.0,
+     75.0
+    ]
+   },
+   "when2call.recall_cannot_answer": {
+    "mean": 83.33,
+    "std": 0.29,
+    "runs": [
+     83.5,
+     83.5,
+     83.0
+    ]
+   },
+   "when2call.macro_f1_3class": {
+    "mean": 81.18,
+    "std": 0.35,
+    "runs": [
+     81.3,
+     81.46,
+     80.79
+    ]
+   },
+   "when2call.correct": {
+    "mean": 487.33,
+    "std": 2.08,
+    "runs": [
+     488,
+     489,
+     485
+    ]
+   }
+  }
+ },
+ "judge_usd": 2.2213
+}

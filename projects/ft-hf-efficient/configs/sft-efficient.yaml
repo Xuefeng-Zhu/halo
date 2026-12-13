@@ -1,0 +1,62 @@
+# DRAFT, not run. Token-efficient Qwen3-4B (LoRA SFT on "shortest correct answer" data).
+# Based on examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml (Halo competition branch).
+# Dataset must be set here (not on the CLI). On Modal, upload the JSONL to the Volume:
+#   modal volume put halo-runs data/sft_short_correct.jsonl /data/sft_short_correct.jsonl
+# Rows: {"messages": [{"role":"user","content":...},{"role":"assistant","content":...}]}
+# TODO(verify): how Halo reads a local JSONL path for `dataset` (see docs/data.md); the ultrachat
+# example uses a Hub spec "repo@split", so a local file may need a different form.
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset ---
+dataset:
+- /mnt/halo/data/sft_short_correct.jsonl      # placeholder path
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.02
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training (assumptions, tune after the first run) ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+num_train_epochs: 2.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 16
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/qwen3-4b-efficient-v1
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 200
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4

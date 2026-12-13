@@ -1,0 +1,24 @@
+{
+  "currency": "USD",
+  "hard_cap": 50,
+  "total": 20.03,
+  "modal_subtotal": 7.85,
+  "api_subtotal": 12.19,
+  "timezone": "America/Los_Angeles",
+  "end_to_end": "2026-12-01 19:04 to 21:28 PT (~2 h 24 min)",
+  "items": {
+    "sft-v3_pilot_modal": 0.10,
+    "aborted_4xh100_19:09": 1.07,
+    "aborted_27b_subset_19:17": 0.22,
+    "brief_18:28_start": 0.04,
+    "base-4b": 0.73,
+    "sft-v2": 0.44,
+    "sft-v3": 0.48,
+    "qwen35-27b": 4.77,
+    "gpt-terra_pilot": 0.27,
+    "gpt-terra_full_plus_rerun": 9.70,
+    "mistral-small_pilot": 0.04,
+    "mistral-small_full_plus_rerun": 2.18
+  },
+  "notes": "27B completed on the already-running detached job ap-MrUt4f6f4EN0f8WD3RJ0lX (19:19:49-20:33:23 PT) and was downloaded with modal volume get; no new Modal launch after credits were reported exhausted. H100 at $0.001097/s."
+}

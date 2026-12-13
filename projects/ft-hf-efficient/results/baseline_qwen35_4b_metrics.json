@@ -1,0 +1,31 @@
+{
+  "model": "Qwen/Qwen3.5-4B",
+  "adapter": null,
+  "n": 1319,
+  "max_new_tokens": 2048,
+  "decoding": "greedy",
+  "enable_thinking": false,
+  "variants": {
+    "standard": {
+      "accuracy": 0.9347990902198635,
+      "correct": 1233,
+      "mean_tokens": 410.01516300227445,
+      "mean_tokens_correct": 376.5888077858881,
+      "tokens_per_correct": 438.6131386861314,
+      "truncated_frac": 0.01288855193328279,
+      "thinking_leaked_frac": 0.0,
+      "gen_seconds": 58.33877491950989
+    },
+    "concise": {
+      "accuracy": 0.8824867323730099,
+      "correct": 1164,
+      "mean_tokens": 91.94768764215314,
+      "mean_tokens_correct": 86.32646048109966,
+      "tokens_per_correct": 104.19158075601375,
+      "truncated_frac": 0.001516300227445034,
+      "thinking_leaked_frac": 0.0,
+      "gen_seconds": 19.990203619003296
+    }
+  },
+  "total_seconds": 220.27813911437988
+}

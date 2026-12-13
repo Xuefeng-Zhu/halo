@@ -1,0 +1,47 @@
+{
+ "description": "Binds each saved When2Call label file to its model and seed. summarize.py checks sha256, correct and total of runs/<tag>/<tag>.judge-terra.jsonl against this file.",
+ "runs": {
+  "base-4b_seed0": {
+   "model": "base-4b",
+   "seed": 0,
+   "sha256": "8c14f4ac269517e1bbf63387500b651db8227ac95a29607bff0ca49e67eaa348",
+   "correct": 358,
+   "total": 600
+  },
+  "sft-v4_seed0": {
+   "model": "sft-v4",
+   "seed": 0,
+   "sha256": "53e59bb1e975786a851388177e842e02c5e99fe3ec3b850fe3629af0ca872680",
+   "correct": 488,
+   "total": 600
+  },
+  "sft-v4_seed1": {
+   "model": "sft-v4",
+   "seed": 1,
+   "sha256": "73cf2830884e01212391c0d7b220f45d69abba257244c112615ad565c421ca2f",
+   "correct": 489,
+   "total": 600
+  },
+  "base-4b_seed1": {
+   "model": "base-4b",
+   "seed": 1,
+   "sha256": "c8ecc855175a098b102ea08627f952853e61e949048e4ac5371036a5fbc828ef",
+   "correct": 361,
+   "total": 600
+  },
+  "base-4b_seed2": {
+   "model": "base-4b",
+   "seed": 2,
+   "sha256": "256c5c14ce99977a0827a6bb9d6db4a1413533f03d9eb4778e6b0ee8ca0bb138",
+   "correct": 366,
+   "total": 600
+  },
+  "sft-v4_seed2": {
+   "model": "sft-v4",
+   "seed": 2,
+   "sha256": "b0ee3b557da4d9e8275c3a64a5c29ab53bd49adf5f6a7aa509fcad9b02cfb4f5",
+   "correct": 485,
+   "total": 600
+  }
+ }
+}

@@ -1,0 +1,16 @@
+2026-12-13T22:06:24Z gpu: NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.10
+2026-12-13T22:06:35Z base-4b: qwen35-4b-base-Q4_K_M.gguf sha256 ok
+2026-12-13T22:06:45Z sft-v4: qwen35-4b-v4-Q4_K_M.gguf sha256 ok
+2026-12-13T22:06:45Z == base-4b_seed0 start
+2026-12-13T22:21:21Z == base-4b_seed0 done {"model": "base-4b", "seed": 0, "ace_seconds": 658.0, "acebench": {"zh": 62.9, "en": 58.9, "overall": 60.9}, "w2c_seconds": 214.5, "w2c_rows": 600, "w2c_errors": 0, "run_seconds": 876.0}
+2026-12-13T22:21:22Z == sft-v4_seed0 start
+2026-12-13T22:34:58Z == sft-v4_seed0 done {"model": "sft-v4", "seed": 0, "ace_seconds": 654.2, "acebench": {"zh": 70.5, "en": 75.7, "overall": 73.1}, "w2c_seconds": 157.8, "w2c_rows": 600, "w2c_errors": 0, "run_seconds": 815.6}
+2026-12-13T22:34:58Z == sft-v4_seed1 start
+2026-12-13T22:48:38Z == sft-v4_seed1 done {"model": "sft-v4", "seed": 1, "ace_seconds": 649.3, "acebench": {"zh": 70.5, "en": 75.5, "overall": 73.0}, "w2c_seconds": 165.5, "w2c_rows": 600, "w2c_errors": 0, "run_seconds": 819.3}
+2026-12-13T22:48:38Z == base-4b_seed1 start
+2026-12-13T23:02:50Z == base-4b_seed1 done {"model": "base-4b", "seed": 1, "ace_seconds": 636.1, "acebench": {"zh": 62.5, "en": 59.5, "overall": 61.0}, "w2c_seconds": 210.8, "w2c_rows": 600, "w2c_errors": 0, "run_seconds": 851.4}
+2026-12-13T23:02:51Z == base-4b_seed2 start
+2026-12-13T23:17:05Z == base-4b_seed2 done {"model": "base-4b", "seed": 2, "ace_seconds": 637.8, "acebench": {"zh": 63.3, "en": 59.3, "overall": 61.3}, "w2c_seconds": 213.0, "w2c_rows": 600, "w2c_errors": 0, "run_seconds": 854.3}
+2026-12-13T23:17:06Z == sft-v4_seed2 start
+2026-12-13T23:30:23Z == sft-v4_seed2 done {"model": "sft-v4", "seed": 2, "ace_seconds": 636.8, "acebench": {"zh": 70.4, "en": 75.6, "overall": 73.0}, "w2c_seconds": 156.8, "w2c_rows": 600, "w2c_errors": 0, "run_seconds": 797.2}
+2026-12-13T23:30:24Z ALL_DONE 5040.2 s

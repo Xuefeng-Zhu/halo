@@ -1,0 +1,32 @@
+🔍 Running test: normal_single_turn_single_function
+Model: v4-sysA | ✔️ Test 'normal_single_turn_single_function' is done! | Accuracy: 0.72
+🔍 Running test: normal_single_turn_parallel_function
+Model: v4-sysA | ✔️ Test 'normal_single_turn_parallel_function' is done! | Accuracy: 0.65
+🔍 Running test: normal_multi_turn_user_adjust
+Model: v4-sysA | ✔️ Test 'normal_multi_turn_user_adjust' is done! | Accuracy: 0.56
+🔍 Running test: normal_multi_turn_user_switch
+Model: v4-sysA | ✔️ Test 'normal_multi_turn_user_switch' is done! | Accuracy: 0.56
+🔍 Running test: normal_similar_api
+Model: v4-sysA | ✔️ Test 'normal_similar_api' is done! | Accuracy: 0.78
+🔍 Running test: normal_preference
+Model: v4-sysA | ✔️ Test 'normal_preference' is done! | Accuracy: 0.66
+🔍 Running test: normal_atom_bool
+Model: v4-sysA | ✔️ Test 'normal_atom_bool' is done! | Accuracy: 0.88
+🔍 Running test: normal_atom_enum
+Model: v4-sysA | ✔️ Test 'normal_atom_enum' is done! | Accuracy: 0.98
+🔍 Running test: normal_atom_number
+Model: v4-sysA | ✔️ Test 'normal_atom_number' is done! | Accuracy: 0.98
+🔍 Running test: normal_atom_list
+Model: v4-sysA | ✔️ Test 'normal_atom_list' is done! | Accuracy: 0.96
+🔍 Running test: normal_atom_object_deep
+Model: v4-sysA | ✔️ Test 'normal_atom_object_deep' is done! | Accuracy: 0.66
+🔍 Running test: normal_atom_object_short
+Model: v4-sysA | ✔️ Test 'normal_atom_object_short' is done! | Accuracy: 0.84
+🔍 Running test: special_incomplete
+Model: v4-sysA | ✔️ Test 'special_incomplete' is done! 🚀 Accuracy: 0.68.
+🔍 Running test: special_error_param
+Model: v4-sysA | ✔️ Test 'special_error_param' is done! 🚀 Accuracy: 0.3.
+🔍 Running test: special_irrelevant
+Model: v4-sysA | ✔️ Test 'special_irrelevant' is done! 🚀 Accuracy: 0.92.
+Models being evaluated: ['v4-sysA']
+Test categories being used: ['normal_single_turn_single_function', 'normal_single_turn_parallel_function', 'normal_multi_turn_user_adjust', 'normal_multi_turn_user_switch', 'normal_similar_api', 'normal_preference', 'normal_atom_bool', 'normal_atom_enum', 'normal_atom_number', 'normal_atom_list', 'normal_atom_object_deep', 'normal_atom_object_short', 'special_incomplete', 'special_error_param', 'special_irrelevant']

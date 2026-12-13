@@ -1,0 +1,138 @@
+{
+ "scenarios": 4443,
+ "new_rows": 4972,
+ "new_by_category": {
+  "v3_escalate": 278,
+  "v3_local_easy": 577,
+  "v3_no_tool": 347,
+  "v3_direct": 842,
+  "v3_ask": 891,
+  "v3_confirm": 2037
+ },
+ "new_by_lang": {
+  "en": 3193,
+  "zh": 891,
+  "mix": 888
+ },
+ "new_by_generator": {
+  "zai-org/GLM-5.3-Flash": 1740,
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": 3108,
+  "moonshotai/Kimi-K3.1-Pro": 124
+ },
+ "new_rows_mistral_agreed": 1596,
+ "replay_v2": 9000,
+ "replay_by_source": {
+  "local": 1375,
+  "xlam": 3151,
+  "nearmiss": 1617,
+  "when2call": 1552,
+  "toolace": 1305
+ },
+ "total": 13972,
+ "lint_stats": {
+  "raw": 5360,
+  "kept": 4457,
+  "reasons": {
+   "ok": 4457,
+   "invented_id": 650,
+   "missing_not_required": 98,
+   "missing_value_was_given": 45,
+   "unparseable": 42,
+   "reason_mismatch": 17,
+   "missing_required": 13,
+   "unknown_param": 9,
+   "temporal_filter_dropped": 5,
+   "past_date_for_action": 4,
+   "ask_missing_confirm": 3,
+   "relative_date_mismatch": 3,
+   "ask_reply_bad": 3,
+   "amount_was_given": 2,
+   "type_string": 2,
+   "wrong_target": 2,
+   "confirm_no_details": 1,
+   "missing_fields": 1,
+   "enum": 1,
+   "lang_not_zh": 1,
+   "lang_not_en": 1
+  },
+  "pass_rate_by_model_cat": {
+   "deepseek-ai:ask": 0.716,
+   "deepseek-ai:confirm": 0.836,
+   "deepseek-ai:direct": 0.95,
+   "deepseek-ai:escalate": 1.0,
+   "deepseek-ai:local_easy": 1.0,
+   "deepseek-ai:no_tool": 1.0,
+   "moonshotai:ask": 0.5,
+   "moonshotai:confirm": 0.767,
+   "zai-org:ask": 0.686,
+   "zai-org:confirm": 0.7,
+   "zai-org:direct": 0.892,
+   "zai-org:escalate": 0.841,
+   "zai-org:local_easy": 1.0,
+   "zai-org:no_tool": 1.0
+  }
+ },
+ "decon_stats": {
+  "in": 4457,
+  "kept": 4443,
+  "dropped": {
+   "ood_embedding>=0.85": 14
+  },
+  "ood_max_cos_mean": 0.6558264493942261,
+  "ood_max_cos_p95": 0.7684803009033203,
+  "ood_max_cos_max": 0.9463776350021362
+ },
+ "verify_stats": {
+  "in": 4443,
+  "checked": 4443,
+  "agree": 1568,
+  "kept": 1568,
+  "agree_rate_by_model_cat": {
+   "deepseek-ai:ask": "74/541",
+   "deepseek-ai:confirm": "71/921",
+   "deepseek-ai:direct": "407/533",
+   "deepseek-ai:escalate": "136/183",
+   "deepseek-ai:local_easy": "280/372",
+   "deepseek-ai:no_tool": "41/226",
+   "moonshotai:ask": "2/35",
+   "moonshotai:confirm": "14/69",
+   "zai-org:ask": "45/315",
+   "zai-org:confirm": "29/518",
+   "zai-org:direct": "192/309",
+   "zai-org:escalate": "64/95",
+   "zai-org:local_easy": "169/205",
+   "zai-org:no_tool": "44/121"
+  },
+  "disagree_actions": {
+   "confirm->None": 1272,
+   "ask->None": 691,
+   "no_tool->None": 254,
+   "direct->None": 210,
+   "local_easy->None": 126,
+   "confirm->call": 121,
+   "escalate->None": 78,
+   "ask->call": 75,
+   "direct->call": 30,
+   "no_tool->call": 7,
+   "ask->confirm": 4,
+   "direct->ask": 3,
+   "local_easy->escalate": 2,
+   "confirm->ask": 1,
+   "no_tool->ask": 1
+  },
+  "cost_by_model_usd": {
+   "deepseek-ai/DeepSeek-V4.1-Flash-1017": 2.047,
+   "Qwen/Qwen3-Embedding-8B": 0.0014,
+   "zai-org/GLM-5.3-Flash": 0.6037,
+   "moonshotai/Kimi-K3.1-Pro": 0.7674,
+   "mistral-large-latest": 9.3479
+  }
+ },
+ "api_cost_usd_by_model": {
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": 2.047,
+  "Qwen/Qwen3-Embedding-8B": 0.0014,
+  "zai-org/GLM-5.3-Flash": 0.6037,
+  "moonshotai/Kimi-K3.1-Pro": 0.7674,
+  "mistral-large-latest": 9.3496
+ }
+}

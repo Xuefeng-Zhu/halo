@@ -1,0 +1,11 @@
+{
+ "by_model_usd": {
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": 2.047,
+  "Qwen/Qwen3-Embedding-8B": 0.0014,
+  "zai-org/GLM-5.3-Flash": 0.6037,
+  "moonshotai/Kimi-K3.1-Pro": 0.7674,
+  "mistral-large-latest": 9.3496,
+  "gpt-6.2-sol": 4.9673
+ },
+ "total_usd": 17.736
+}

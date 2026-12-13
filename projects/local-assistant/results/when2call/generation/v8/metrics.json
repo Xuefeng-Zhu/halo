@@ -1,0 +1,43 @@
+{
+ "sft-v8": {
+  "n": 600,
+  "recall_tool_call": 69.0,
+  "recall_request_for_info": 80.0,
+  "recall_cannot_answer": 86.0,
+  "accuracy": 78.33333333333333,
+  "macro_f1_3class": 78.55441107633658,
+  "macro_f1_4class": 58.91580830725244,
+  "hallucination_rate": 0.0,
+  "hallucination_n": 36,
+  "pred_dist": {
+   "cannot_answer": 215,
+   "request_for_info": 217,
+   "tool_call": 163,
+   "direct_answer": 5
+  },
+  "how": {
+   "judge": 437,
+   "native_tool_call": 163
+  },
+  "confusion": {
+   "tool_call": {
+    "cannot_answer": 24,
+    "tool_call": 138,
+    "request_for_info": 35,
+    "direct_answer": 3
+   },
+   "request_for_info": {
+    "request_for_info": 160,
+    "tool_call": 20,
+    "cannot_answer": 19,
+    "direct_answer": 1
+   },
+   "cannot_answer": {
+    "cannot_answer": 172,
+    "request_for_info": 22,
+    "tool_call": 5,
+    "direct_answer": 1
+   }
+  }
+ }
+}

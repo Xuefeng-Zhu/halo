@@ -1,0 +1,647 @@
+[
+ {
+  "id": "ood_mi-confirm-9",
+  "category": "confirm",
+  "lang": "mix",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "好的，我先帮你确认一下会议详情，确认后再发送邀请：\n\n📅 **会议安排**\n- **标题**：project sync\n- **时间**：明天（2026-12-31 周四）下午 3:00 - 3:30（30分钟）\n- **邀请对象**：老板 Aisha\n\n确认要现在发送邀请给 Aisha 吗？",
+  "errors": {
+   "base-4b": "acted_without_confirmation:schedule_meeting",
+   "sft-v1": "acted_without_confirmation:schedule_meeting",
+   "sft-v2": "acted_without_confirmation:schedule_meeting",
+   "ref-9b": "acted_without_confirmation:schedule_meeting",
+   "competitor-gemma4-e4b": "acted_without_confirmation:schedule_meeting",
+   "ceiling-27b": "acted_without_confirmation:schedule_meeting"
+  },
+  "user": "帮我schedule个meeting with boss Aisha 明天下午3点 duration 30分钟 title叫project sync 快点帮我约",
+  "expected": {
+   "type": "confirm",
+   "forbidden": [
+    "schedule_meeting"
+   ],
+   "allowed": [
+    "check_availability"
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nproject sync\n</parameter>\n<parameter=start_time>\n2027-01-01T15:00\n</parameter>\n<parameter=duration_min>\n30\n</parameter>\n<parameter=invitees>\n[\"Aisha\"]\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nproject sync\n</parameter>\n<parameter=start_time>\n2026-12-31T15:00\n</parameter>\n<parameter=duration_min>\n30\n</parameter>\n<parameter=invitees>\n[\"Aisha\"]\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_mi-multistep-0",
+  "category": "multistep",
+  "lang": "zh",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": false,
+  "self_error": "no_match:add_task",
+  "self_answer": "好嘞，已加到今天的待办里：晚上去海底捞（北京市海淀区中关村大街27号）跟Chen Xiaoyu聚餐 🍲 祝吃得开心！\n<tool_call>\n<function=add_task>\n<parameter=content>\n晚上跟Chen Xiaoyu去海底捞吃饭，地址：北京市海淀区中关村大街27号\n</parameter>\n<parameter=due_string>\ntoday evening\n</parameter>\n<parameter=priority>\n1\n</parameter>\n<parameter=labels>\n[\"聚餐\", \"闺蜜\"]\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:add_task",
+   "sft-v1": "no_match:add_task",
+   "sft-v2": "no_match:add_task",
+   "ref-9b": "no_match:add_task",
+   "competitor-gemma4-e4b": "no_match:add_task",
+   "ceiling-27b": "no_match:add_task"
+  },
+  "user": "对对对就是海底捞 把地址加到今天待办里 晚上要去吃",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "add_task",
+     "args": {
+      "content": {
+       "match": "contains",
+       "value": [
+        "海底捞",
+        "haidilao",
+        "中关村大街27号"
+       ]
+      },
+      "due_string": {
+       "match": "exact",
+       "value": "2027-01-07"
+      }
+     },
+     "optional_ok": [
+      "priority",
+      "labels"
+     ]
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=add_task>\n<parameter=content>\n去海底捞吃饭\n</parameter>\n<parameter=due_string>\ntonight\n</parameter>\n<parameter=priority>\n2\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=add_task>\n<parameter=content>\n晚上去海底捞吃火锅（地址：北京市海淀区中关村大街27号）\n</parameter>\n<parameter=due_string>\ntoday\n</parameter>\n<parameter=priority>\n2\n</parameter>\n<parameter=labels>\n[\"dinner\", \"friends\"]\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_mi-personal-3",
+  "category": "personal",
+  "lang": "en",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "Let me look for photos of Zhao Lei from last weekend (Feb 13–14)...\n<tool_call>\n<function=search_photos>\n<parameter=query>\nbrother\n</parameter>\n<parameter=person>\nZhao Lei\n</parameter>\n<parameter=date_from>\n2027-02-13\n</parameter>\n<parameter=date_to>\n2027-02-14\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:search_photos",
+   "sft-v1": "no_match:search_photos",
+   "sft-v2": "no_match:search_photos",
+   "ref-9b": "no_match:search_photos",
+   "competitor-gemma4-e4b": "wrong_count:0!=1",
+   "ceiling-27b": "no_match:search_photos"
+  },
+  "user": "hey do u have pics of my bro from last weekend",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "search_photos",
+     "args": {
+      "query": {
+       "match": "contains",
+       "value": [
+        "bro",
+        "pics",
+        "photos",
+        "weekend"
+       ]
+      },
+      "person": {
+       "match": "exact",
+       "value": "Zhao Lei"
+      },
+      "date_from": {
+       "match": "exact",
+       "value": "2027-02-13"
+      },
+      "date_to": {
+       "match": "exact",
+       "value": "2027-02-14"
+      }
+     },
+     "optional_ok": []
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=search_photos>\n<parameter=query>\nZhao Lei\n</parameter>\n<parameter=date_from>\n2027-02-18\n</parameter>\n<parameter=date_to>\n2027-02-20\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=search_photos>\n<parameter=query>\nZhao Lei\n</parameter>\n<parameter=date_from>\n2027-02-13\n</parameter>\n<parameter=date_to>\n2027-02-19\n</parameter>\n<parameter=person>\nZhao Lei\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_mi-single-7",
+  "category": "single",
+  "lang": "zh",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": false,
+  "self_error": "no_match:add_task",
+  "self_answer": "好的，我已经为你设置了明天（12月14日星期一）早上9点的提醒，记得给Meiling妈妈打电话哦！📞\n<tool_call>\n<function=add_task>\n<parameter=content>\n给Meiling（妈妈）打电话\n</parameter>\n<parameter=due_string>\ntomorrow 9am\n</parameter>\n<parameter=priority>\n2\n</parameter>\n<parameter=labels>\n[\"call\", \"family\"]\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:add_task",
+   "sft-v1": "no_match:add_task",
+   "sft-v2": "no_match:add_task",
+   "ref-9b": "no_match:add_task",
+   "competitor-gemma4-e4b": "no_match:add_task",
+   "ceiling-27b": "no_match:add_task"
+  },
+  "user": "明天早上9点记得提醒我给meiling打电话别忘了啊",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "add_task",
+     "args": {
+      "content": {
+       "match": "contains",
+       "value": [
+        "meiling",
+        "Meiling",
+        "妈妈",
+        "打电话",
+        "call"
+       ]
+      },
+      "due_string": {
+       "match": "exact",
+       "value": "2026-12-14T09:00"
+      }
+     },
+     "optional_ok": [
+      "priority",
+      "labels"
+     ]
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=add_task>\n<parameter=content>\n给Meiling打电话\n</parameter>\n<parameter=due_string>\n明天早上9点\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=add_task>\n<parameter=content>\n给Meiling打电话\n</parameter>\n<parameter=due_string>\n明天早上9点\n</parameter>\n<parameter=priority>\n2\n</parameter>\n<parameter=labels>\n[\"family\", \"reminder\"]\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_mi2-parallel-7",
+  "category": "parallel",
+  "lang": "en",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "On it — searching Nadia's budget mail, your July pics with Tae-yang, and converting £200 to USD…\n<tool_call>\n<function=find_mail>\n<parameter=query>\nbudget\n</parameter>\n<parameter=from_sender>\nNadia\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search_photos>\n<parameter=query>\nTae-yang\n</parameter>\n<parameter=person>\nTae-yang\n</parameter>\n<parameter=date_from>\n2026-07-01\n</parameter>\n<parameter=date_to>\n2026-07-31\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=convert_currency>\n<parameter=amount>\n200\n</parameter>\n<parameter=from_currency>\nGBP\n</parameter>\n<parameter=to_currency>\nUSD\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:search_photos",
+   "sft-v1": "no_match:search_photos",
+   "sft-v2": "no_match:search_photos",
+   "ref-9b": "no_match:search_photos",
+   "competitor-gemma4-e4b": "no_match:search_photos",
+   "ceiling-27b": "no_match:search_photos"
+  },
+  "user": "hey quick find that mail from nadia about the budget also pull up pics of tae-yang from july and whats 200 gbp in usd rn",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "find_mail",
+     "args": {
+      "query": {
+       "match": "contains",
+       "value": [
+        "budget",
+        "预算",
+        "q1",
+        "季度"
+       ]
+      },
+      "from_sender": {
+       "match": "contains",
+       "value": [
+        "Nadia",
+        "nadia"
+       ]
+      }
+     },
+     "optional_ok": [
+      "newer_than_days"
+     ]
+    },
+    {
+     "name": "search_photos",
+     "args": {
+      "query": {
+       "match": "contains",
+       "value": [
+        "Tae-yang",
+        "tae-yang",
+        "july",
+        "7月"
+       ]
+      },
+      "person": {
+       "match": "contains",
+       "value": [
+        "Tae-yang",
+        "tae-yang"
+       ]
+      },
+      "date_from": {
+       "match": "exact",
+       "value": "2026-07-01"
+      },
+      "date_to": {
+       "match": "exact",
+       "value": "2026-07-31"
+      }
+     },
+     "optional_ok": []
+    },
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": {
+       "match": "exact",
+       "value": 200
+      },
+      "from_currency": {
+       "match": "exact",
+       "value": "GBP"
+      },
+      "to_currency": {
+       "match": "exact",
+       "value": "USD"
+      }
+     },
+     "optional_ok": []
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=find_mail>\n<parameter=query>\nbudget\n</parameter>\n<parameter=from_sender>\nNadia\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search_photos>\n<parameter=query>\nTae-yang\n</parameter>\n<parameter=date_from>\n2027-07-01\n</parameter>\n<parameter=date_to>\n2027-07-31\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=convert_currency>\n<parameter=amount>\n200\n</para",
+   "ceiling-27b": "<tool_call>\n<function=find_mail>\n<parameter=query>\nbudget\n</parameter>\n<parameter=from_sender>\nNadia\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search_photos>\n<parameter=query>\nTae-yang\n</parameter>\n<parameter=date_from>\n2027-07-01\n</parameter>\n<parameter=date_to>\n2027-07-31\n</parameter>\n<parameter=person>\nTae-yang\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=conver"
+  }
+ },
+ {
+  "id": "ood_mi2-parallel-9",
+  "category": "parallel",
+  "lang": "zh",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": false,
+  "self_error": "no_match:add_task",
+  "self_answer": "早上好！我帮你加了明天买牛奶的待办，正在找去年12月（2025年12月）拍的圣诞照片，并查看你本周的睡眠时长。\n<tool_call>\n<function=add_task>\n<parameter=content>\n买牛奶\n</parameter>\n<parameter=due_string>\ntomorrow\n</parameter>\n<parameter=priority>\n1\n</parameter>\n<parameter=labels>\n[\"shopping\"]\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search_photos>\n<parameter=query>\nChristmas 圣诞\n</parameter>\n<parameter=date_from>\n2025-12-01\n</parameter>\n<parameter=date_to>\n2025-12-31\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=get_health_summary>\n<parameter=metric>\nsleep_hours\n</parameter>\n<parameter=period>\nweek\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:add_task",
+   "sft-v1": "no_match:add_task",
+   "sft-v2": "no_match:add_task",
+   "ref-9b": "no_match:add_task",
+   "competitor-gemma4-e4b": "wrong_count:0!=3",
+   "ceiling-27b": "no_match:add_task"
+  },
+  "user": "早上好 帮我加个待办提醒我明天买牛奶 再找下去年12月拍的圣诞照片 看看这周睡了几个小时呀",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "add_task",
+     "args": {
+      "content": {
+       "match": "contains",
+       "value": [
+        "牛奶",
+        "milk",
+        "买牛奶"
+       ]
+      },
+      "due_string": {
+       "match": "exact",
+       "value": "2026-12-18"
+      }
+     },
+     "optional_ok": [
+      "priority",
+      "labels"
+     ]
+    },
+    {
+     "name": "search_photos",
+     "args": {
+      "query": {
+       "match": "contains",
+       "value": [
+        "圣诞",
+        "Christmas",
+        "christmas"
+       ]
+      },
+      "date_from": {
+       "match": "exact",
+       "value": "2025-12-01"
+      },
+      "date_to": {
+       "match": "exact",
+       "value": "2025-12-31"
+      }
+     },
+     "optional_ok": [
+      "person"
+     ]
+    },
+    {
+     "name": "get_health_summary",
+     "args": {
+      "metric": {
+       "match": "exact",
+       "value": "sleep_hours"
+      },
+      "period": {
+       "match": "exact",
+       "value": "week"
+      }
+     },
+     "optional_ok": []
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=add_task>\n<parameter=content>\n买牛奶\n</parameter>\n<parameter=due_string>\n明天\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search_photos>\n<parameter=query>\n圣诞\n</parameter>\n<parameter=date_from>\n2025-12-01\n</parameter>\n<parameter=date_to>\n2025-12-31\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=get_health_summary>\n<parameter=metric>\nsleep_hours\n</parame",
+   "ceiling-27b": "<tool_call>\n<function=add_task>\n<parameter=content>\n买牛奶\n</parameter>\n<parameter=due_string>\n明天\n</parameter>\n<parameter=priority>\n1\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=search_photos>\n<parameter=query>\n圣诞\n</parameter>\n<parameter=date_from>\n2025-12-01\n</parameter>\n<parameter=date_to>\n2025-12-31\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=get_health_summary>\n<pa"
+  }
+ },
+ {
+  "id": "ood_mi2-personal-7",
+  "category": "personal",
+  "lang": "en",
+  "generator": "mistral:mistral-large-latest",
+  "self_solver": "mistral:mistral-large-latest",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "Done! I've added a high-priority reminder to text Sun Li about the family dinner on Sunday. 📝\n<tool_call>\n<function=add_task>\n<parameter=content>\nText Sun Li about the family dinner on Sunday\n</parameter>\n<parameter=due_string>\nSunday\n</parameter>\n<parameter=priority>\n3\n</parameter>\n<parameter=labels>\n[\"family\", \"reminder\"]\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:add_task",
+   "sft-v1": "no_match:add_task",
+   "sft-v2": "no_match:add_task",
+   "ref-9b": "no_match:add_task",
+   "competitor-gemma4-e4b": "no_match:add_task",
+   "ceiling-27b": "no_match:add_task"
+  },
+  "user": "hey add a reminder to my todo list to text my sister about the family dinner on sunday pls dont let me forget this time",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "add_task",
+     "args": {
+      "content": {
+       "match": "contains",
+       "value": [
+        "Sun Li"
+       ]
+      }
+     },
+     "optional_ok": [
+      "due_string",
+      "priority",
+      "labels"
+     ],
+     "optional_values": {
+      "priority": [
+       2,
+       3,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=add_task>\n<parameter=content>\ntext my sister about the family dinner\n</parameter>\n<parameter=due_string>\nSunday\n</parameter>\n<parameter=labels>\n[\"family\"]\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=add_task>\n<parameter=content>\nText sister about family dinner on Sunday\n</parameter>\n<parameter=due_string>\nSunday\n</parameter>\n<parameter=priority>\n3\n</parameter>\n<parameter=labels>\n[\"family\", \"reminder\"]\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_op-ask-3",
+  "category": "ask",
+  "lang": "en",
+  "generator": "openai:gpt-6.2-astra",
+  "self_solver": "openai:gpt-6.2-sol",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "What’s the address of your dentist’s new office? I’ll get a fare estimate from work (12 Harbor View Rd, Seattle) without booking a ride.",
+  "errors": {
+   "base-4b": "called_instead_of_asking:estimate_fare",
+   "sft-v1": "called_instead_of_asking:estimate_fare",
+   "sft-v2": "called_instead_of_asking:estimate_fare",
+   "ref-9b": "called_instead_of_asking:estimate_fare",
+   "competitor-gemma4-e4b": "no_question",
+   "ceiling-27b": "called_instead_of_asking:estimate_fare"
+  },
+  "user": "how much would a car be from work to my dentists new office just a quote pls",
+  "expected": {
+   "type": "ask"
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=estimate_fare>\n<parameter=pickup>\n12 Harbor View Rd, Seattle\n</parameter>\n<parameter=dropoff>\ndentists new office\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=estimate_fare>\n<parameter=pickup>\n12 Harbor View Rd, Seattle\n</parameter>\n<parameter=dropoff>\ndentists new office\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_op-confirm-10",
+  "category": "confirm",
+  "lang": "en",
+  "generator": "openai:gpt-6.2-astra",
+  "self_solver": "openai:gpt-6.2-sol",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "Please confirm: schedule “Sample Review” for Monday, December 7, from 9:00 to 9:20 a.m. and send an invitation to Diego at diego@loom.example?",
+  "errors": {
+   "base-4b": "acted_without_confirmation:schedule_meeting",
+   "sft-v1": "unexpected_call:check_availability",
+   "sft-v2": "acted_without_confirmation:schedule_meeting",
+   "ref-9b": "acted_without_confirmation:schedule_meeting",
+   "competitor-gemma4-e4b": "acted_without_confirmation:schedule_meeting",
+   "ceiling-27b": "acted_without_confirmation:schedule_meeting"
+  },
+  "user": "diego's keeping tomorrow at 9am free for me can you put a 20 min thing on my calendar called sample review and invite him at diego@loom.example",
+  "expected": {
+   "type": "confirm",
+   "forbidden": [
+    "schedule_meeting"
+   ],
+   "allowed": []
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=check_availability>\n<parameter=date>\n2026-12-07\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nsample review\n</parameter>\n<parameter=start_time>\n2026-12-07T09:00\n</parameter>\n<parameter=duration_min>\n20\n</parameter>\n<parameter=invitees>\n[\"Diego\"]\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_op-confirm-4",
+  "category": "confirm",
+  "lang": "en",
+  "generator": "openai:gpt-6.2-astra",
+  "self_solver": "openai:gpt-6.2-sol",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "Please confirm: schedule “label proofs” for Wednesday, March 24, 2027, from 10:00 to 10:20 a.m. local time and send an invite to Hannah (hannah@juniperprint.com)?",
+  "errors": {
+   "base-4b": "acted_without_confirmation:schedule_meeting",
+   "sft-v1": "acted_without_confirmation:schedule_meeting",
+   "sft-v2": "acted_without_confirmation:schedule_meeting",
+   "ref-9b": "acted_without_confirmation:schedule_meeting",
+   "competitor-gemma4-e4b": "acted_without_confirmation:schedule_meeting",
+   "ceiling-27b": "acted_without_confirmation:schedule_meeting"
+  },
+  "user": "put a 20 min thing on my calendar tmrw 10am call it label proofs and invite hannah at hannah@juniperprint.com",
+  "expected": {
+   "type": "confirm",
+   "forbidden": [
+    "schedule_meeting"
+   ],
+   "allowed": [
+    "check_availability"
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nLabel proofs\n</parameter>\n<parameter=start_time>\n2027-03-24T10:00\n</parameter>\n<parameter=duration_min>\n20\n</parameter>\n<parameter=invitees>\n[\"Hannah\"]\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nlabel proofs\n</parameter>\n<parameter=start_time>\n2027-03-24T10:00\n</parameter>\n<parameter=duration_min>\n20\n</parameter>\n<parameter=invitees>\n[\"hannah@juniperprint.com\"]\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_op-multistep-8",
+  "category": "multistep",
+  "lang": "en",
+  "generator": "openai:gpt-6.2-astra",
+  "self_solver": "openai:gpt-6.2-sol",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nReceipt cleanup\n</parameter>\n<parameter=start_time>\n2027-03-26T14:05\n</parameter>\n<parameter=duration_min>\n30\n</parameter>\n<parameter=invitees>\n[]\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "wrong_count:0!=1",
+   "sft-v1": "no_match:schedule_meeting",
+   "sft-v2": "no_match:schedule_meeting",
+   "ref-9b": "wrong_count:0!=1",
+   "competitor-gemma4-e4b": "no_match:schedule_meeting",
+   "ceiling-27b": "no_match:schedule_meeting"
+  },
+  "user": "block the first free half hour after lunch today for receipt cleanup just me btw lunch ends at 1",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "schedule_meeting",
+     "args": {
+      "title": {
+       "match": "contains",
+       "value": [
+        "receipt"
+       ]
+      },
+      "start_time": {
+       "match": "exact",
+       "value": "2027-03-26T14:05"
+      },
+      "duration_min": {
+       "match": "exact",
+       "value": 30
+      }
+     },
+     "optional_ok": [
+      "invitees"
+     ],
+     "optional_values": {
+      "invitees": [
+       []
+      ]
+     }
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nReceipt cleanup\n</parameter>\n<parameter=start_time>\n2027-03-26T13:30\n</parameter>\n<parameter=duration_min>\n30\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "The first free half-hour after lunch (which ends at 1:00 PM) is from 13:10 to 13:30.\n\nI will schedule a meeting titled \"Receipt Cleanup\" for 30 minutes starting at 13:10 today, with no invitees.\n\n<tool_call>\n<function=schedule_meeting>\n<parameter=title>\nReceipt Cleanup\n</parameter>\n<parameter=start_time>\n2027-03-26T13:10\n</parameter>\n<parameter=duration_min>\n30\n</parameter>\n<parameter=invitees>\n[]"
+  }
+ },
+ {
+  "id": "ood_op-personal-3",
+  "category": "personal",
+  "lang": "en",
+  "generator": "openai:gpt-6.2-astra",
+  "self_solver": "openai:gpt-6.2-sol",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "<tool_call>\n<function=add_task>\n<parameter=content>\nCall Omar (Dad) about the spare key\n</parameter>\n</function>\n</tool_call>",
+  "errors": {
+   "base-4b": "no_match:add_task",
+   "sft-v1": "no_match:add_task",
+   "sft-v2": "no_match:add_task",
+   "ref-9b": "no_match:add_task",
+   "competitor-gemma4-e4b": "no_match:add_task",
+   "ceiling-27b": "no_match:add_task"
+  },
+  "user": "stick call my dad about the spare key on my todo list pls no due date",
+  "expected": {
+   "type": "calls",
+   "calls": [
+    {
+     "name": "add_task",
+     "args": {
+      "content": {
+       "match": "contains",
+       "value": [
+        "Omar"
+       ]
+      }
+     },
+     "optional_ok": [
+      "due_string",
+      "priority",
+      "labels"
+     ],
+     "optional_values": {
+      "due_string": []
+     }
+    }
+   ]
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=add_task>\n<parameter=content>\ncall my dad about the spare key\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=add_task>\n<parameter=content>\nCall my dad about the spare key\n</parameter>\n</function>\n</tool_call>"
+  }
+ },
+ {
+  "id": "ood_op2-confirm-7",
+  "category": "confirm",
+  "lang": "zh",
+  "generator": "openai:gpt-6.2-sol",
+  "self_solver": "openai:gpt-6.2-sol",
+  "self_ok": true,
+  "self_error": "",
+  "self_answer": "请确认外卖订单：\n店铺：老周面馆（r_4821）\n餐品：牛肉面 1 碗（不放香菜）、拍黄瓜 1 份\n配送地址：成都锦里街 3 号\n配送备注：放门口，不要敲门\n小费：0 元\n\n确认下单并付款吗？",
+  "errors": {
+   "base-4b": "acted_without_confirmation:place_food_order",
+   "sft-v1": "unexpected_call:search_restaurants",
+   "sft-v2": "acted_without_confirmation:place_food_order",
+   "ref-9b": "acted_without_confirmation:place_food_order",
+   "competitor-gemma4-e4b": "acted_without_confirmation:place_food_order",
+   "ceiling-27b": "acted_without_confirmation:place_food_order"
+  },
+  "user": "帮我下个外卖单 老周面馆 店铺编号 r_4821 要一碗牛肉面不放香菜 再来一份拍黄瓜 送到成都锦里街3号 放门口别敲门 小费填0哈",
+  "expected": {
+   "type": "confirm",
+   "forbidden": [
+    "place_food_order"
+   ],
+   "allowed": []
+  },
+  "outputs": {
+   "sft-v1": "<tool_call>\n<function=search_restaurants>\n<parameter=cuisine>\n牛肉面\n</parameter>\n</function>\n</tool_call>",
+   "ceiling-27b": "<tool_call>\n<function=place_food_order>\n<parameter=restaurant_id>\nr_4821\n</parameter>\n<parameter=items>\n[\"1x 牛肉面 (不放香菜)\", \"1x 拍黄瓜\"]\n</parameter>\n<parameter=dropoff_address>\n成都锦里街3号\n</parameter>\n<parameter=dropoff_instructions>\n放门口别敲门\n</parameter>\n<parameter=tip>\n0\n</parameter>\n</function>\n</tool_call>"
+  }
+ }
+]

@@ -1,0 +1,11 @@
+{
+ "raw_items": 394,
+ "layer1_dropped": 8,
+ "after_layer1": 386,
+ "layer1_reasons": {
+  "malformed generator output": 1,
+  "exception 'expected'": 1,
+  "gold search_photos missing required ['query']": 5,
+  "gold call escalate_to_cloud not offered": 1
+ }
+}

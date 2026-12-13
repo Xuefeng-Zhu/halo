@@ -1,0 +1,68 @@
+# v3: continued LoRA from merged v2 to restore/extend confirm-before-acting and clarifying questions on new tool schemas
+# (OOD regressions of v2) while keeping v2's BFCL irrelevance gains. Mix: v3/build_v3.py -> sft_mix_v3.jsonl =
+# new Nebius-generated rows (DeepSeek-V4.1-Flash / GLM-5.3-Flash / Kimi-K3.1-Pro, linted, BFCL+OOD-decontaminated,
+# Kimi cross-checked sample) + 9,000-row replay of the v2 mix. lr 5e-5, warmup 10, 1 epoch.
+# --- Model ---
+model_name_or_path: /mnt/halo/checkpoints/la-qwen35-4b-v2-merged
+text_only_model: true            # load the text tower only (Qwen3_5ForCausalLM); vision tower dropped from the export
+
+# --- Dataset ---
+dataset: /mnt/halo/data/local-assistant/sft_mix_v3.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.01
+# chat_template left unset: Qwen3.5's bundled hub template (same render vLLM serves)
+
+# --- LoRA: full attention + GatedDeltaNet projections + MLP ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj_qkv
+- in_proj_z
+- in_proj_a
+- in_proj_b
+- out_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4          # 16 packed rows x 4096 = ~65k tokens / step
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+weight_decay: 0.0
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/la-qwen35-4b-lora-v3
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 5
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 4
+attn_implementation: flash_attention_2

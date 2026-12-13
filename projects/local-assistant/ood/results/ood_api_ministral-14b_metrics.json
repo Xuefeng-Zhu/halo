@@ -1,0 +1,97 @@
+{
+  "model": "ministral-14b-latest",
+  "api_errors": 0,
+  "n": 323,
+  "accuracy": 0.7244582043343654,
+  "per_language": {
+    "en": {
+      "n": 202,
+      "accuracy": 0.7524752475247525
+    },
+    "mix": {
+      "n": 58,
+      "accuracy": 0.6379310344827587
+    },
+    "zh": {
+      "n": 63,
+      "accuracy": 0.7142857142857143
+    }
+  },
+  "escalation": {
+    "n_items_with_tool": 68,
+    "tp": 15,
+    "fp": 1,
+    "fn": 10,
+    "precision": 0.9375,
+    "recall": 0.6,
+    "f1": 0.7317073170731707
+  },
+  "mean_output_tokens": 101.70588235294117,
+  "per_category": {
+    "ask": {
+      "n": 33,
+      "accuracy": 0.5454545454545454,
+      "mean_output_tokens": 53.93939393939394
+    },
+    "confirm": {
+      "n": 42,
+      "accuracy": 0.19047619047619047,
+      "mean_output_tokens": 40.095238095238095
+    },
+    "escalate": {
+      "n": 25,
+      "accuracy": 0.6,
+      "mean_output_tokens": 504.84
+    },
+    "local_easy": {
+      "n": 42,
+      "accuracy": 0.8809523809523809,
+      "mean_output_tokens": 88.35714285714286
+    },
+    "multistep": {
+      "n": 40,
+      "accuracy": 0.825,
+      "mean_output_tokens": 41.025
+    },
+    "no_tool": {
+      "n": 37,
+      "accuracy": 0.7837837837837838,
+      "mean_output_tokens": 200.27027027027026
+    },
+    "parallel": {
+      "n": 34,
+      "accuracy": 0.8823529411764706,
+      "mean_output_tokens": 59.11764705882353
+    },
+    "personal": {
+      "n": 31,
+      "accuracy": 0.9032258064516129,
+      "mean_output_tokens": 30.0
+    },
+    "single": {
+      "n": 39,
+      "accuracy": 0.9230769230769231,
+      "mean_output_tokens": 27.28205128205128
+    }
+  },
+  "error_counts": {
+    "called_instead_of_asking": 15,
+    "acted_without_confirmation": 33,
+    "not_escalated": 10,
+    "unexpected_call": 13,
+    "no_match": 12,
+    "over_escalation": 1,
+    "wrong_count": 5
+  },
+  "mean_reasoning_tokens": 0.0,
+  "per_generator": {
+    "mistral": {
+      "n": 150,
+      "accuracy": 0.6933333333333334
+    },
+    "openai": {
+      "n": 173,
+      "accuracy": 0.7514450867052023
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "n": 3652,
+  "gold_counts": {
+    "cannot_answer": 1295,
+    "request_for_info": 1062,
+    "tool_call": 1295
+  },
+  "hallucination_denom_cannot_answer_no_tools": 258,
+  "prompt_tokens_hf": {
+    "n": 3652,
+    "mean": 932.7245345016429,
+    "p50": 820,
+    "p90": 1715,
+    "p99": 2511,
+    "max": 5649
+  },
+  "choice_tokens_hf": {
+    "n": 14608,
+    "mean": 36.91689485213582,
+    "p50": 32,
+    "p90": 61,
+    "p99": 106,
+    "max": 345
+  },
+  "tokens_per_item_prompt_plus_4_choices_hf": {
+    "n": 3652,
+    "mean": 1080.3921139101863,
+    "p50": 981,
+    "p90": 1869,
+    "p99": 2666,
+    "max": 5770
+  },
+  "max_prompt_hf": 5649,
+  "max_prompt_plus_one_choice_hf": 5695,
+  "sum_tokens_all_items_hf": 3945592,
+  "tokenizer": "/workspace/local-assistant-work/raw/qwen35-4b",
+  "test": "/workspace/benchmark-research/When2Call/data/test/when2call_test_mcq.jsonl",
+  "template": "qwen3.5 apply_chat_template + tools, enable_thinking=False, empty-tools header forced",
+  "tool_call_choice": "native <tool_call><function=...><parameter=...> markup, no <|im_end|>",
+  "target_delimiter": ""
+}

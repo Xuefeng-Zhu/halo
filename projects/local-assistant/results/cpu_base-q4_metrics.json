@@ -1,0 +1,119 @@
+{
+  "gguf": "qwen35-4b-base-Q4_K_M.gguf",
+  "threads": 8,
+  "cpu": "Model name:                              Intel(R) Xeon(R) Processor",
+  "local": {
+    "n": 40,
+    "accuracy": 0.725,
+    "per_language": {
+      "en": {
+        "n": 27,
+        "accuracy": 0.7037037037037037
+      },
+      "mix": {
+        "n": 4,
+        "accuracy": 1.0
+      },
+      "zh": {
+        "n": 9,
+        "accuracy": 0.6666666666666666
+      }
+    },
+    "escalation": {
+      "n_items_with_tool": 19,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    },
+    "mean_output_tokens": 59.625,
+    "per_category": {
+      "ask": {
+        "n": 4,
+        "accuracy": 0.75,
+        "mean_output_tokens": 66.0
+      },
+      "confirm": {
+        "n": 5,
+        "accuracy": 0.0,
+        "mean_output_tokens": 28.4
+      },
+      "confirmed": {
+        "n": 2,
+        "accuracy": 1.0,
+        "mean_output_tokens": 41.5
+      },
+      "escalate": {
+        "n": 3,
+        "accuracy": 0.6666666666666666,
+        "mean_output_tokens": 105.66666666666667
+      },
+      "home": {
+        "n": 2,
+        "accuracy": 1.0,
+        "mean_output_tokens": 40.0
+      },
+      "local_easy": {
+        "n": 3,
+        "accuracy": 1.0,
+        "mean_output_tokens": 13.666666666666666
+      },
+      "multistep_first": {
+        "n": 5,
+        "accuracy": 0.8,
+        "mean_output_tokens": 51.8
+      },
+      "multistep_next": {
+        "n": 3,
+        "accuracy": 0.6666666666666666,
+        "mean_output_tokens": 70.33333333333333
+      },
+      "no_tool": {
+        "n": 1,
+        "accuracy": 1.0,
+        "mean_output_tokens": 82.0
+      },
+      "parallel": {
+        "n": 6,
+        "accuracy": 0.8333333333333334,
+        "mean_output_tokens": 94.66666666666667
+      },
+      "personal": {
+        "n": 2,
+        "accuracy": 1.0,
+        "mean_output_tokens": 73.5
+      },
+      "single": {
+        "n": 4,
+        "accuracy": 0.75,
+        "mean_output_tokens": 47.75
+      }
+    },
+    "error_counts": {
+      "no_confirmation_question": 4,
+      "no_match": 3,
+      "wrong_count": 1,
+      "called_instead_of_asking": 1,
+      "not_escalated": 1,
+      "acted_without_confirmation": 1
+    },
+    "speed": {
+      "n": 40,
+      "mean_wall_s": 9.646020871400832,
+      "mean_prompt_tokens": 999.7,
+      "mean_gen_tokens": 59.625,
+      "prompt_tps": 197.2056383196811,
+      "gen_tps": 12.828002607989145
+    }
+  },
+  "bfcl_subset_speed": {
+    "n": 35,
+    "mean_wall_s": 10.110434886387416,
+    "mean_prompt_tokens": 505.7142857142857,
+    "mean_gen_tokens": 102.77142857142857,
+    "prompt_tps": 196.44723292474268,
+    "gen_tps": 13.50979029975659
+  }
+}

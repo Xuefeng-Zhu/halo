@@ -1,0 +1,7 @@
+# scraped third-party docs (only used to pick param names; see firecrawl_ground.py to re-scrape)
+firecrawl_raw/
+# discarded intermediate outputs (gpt-5.5 run superseded by gpt-6.2-astra/sol; one malformed Mistral batch)
+raw_discarded_gpt55/
+raw_malformed/
+*.log
+__pycache__/

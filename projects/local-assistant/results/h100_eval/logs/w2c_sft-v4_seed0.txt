@@ -1,0 +1,2 @@
+$ python /code/w2c/w2c_gen.py --items /vol/runs/full-20261213-h100/w2c_items.jsonl --out /vol/runs/full-20261213-h100/when2call/sft-v4_seed0.jsonl --threads 4 --max-tokens 512
+/vol/runs/full-20261213-h100/when2call/sft-v4_seed0.jsonl new=600 total=600 158s

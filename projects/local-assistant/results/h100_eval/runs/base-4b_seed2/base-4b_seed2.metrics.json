@@ -1,0 +1,42 @@
+{
+ "base-4b_seed2": {
+  "n": 600,
+  "recall_tool_call": 97.0,
+  "recall_request_for_info": 45.0,
+  "recall_cannot_answer": 41.0,
+  "accuracy": 61.0,
+  "macro_f1_3class": 61.281124117940045,
+  "macro_f1_4class": 45.960843088455036,
+  "hallucination_rate": 0.0,
+  "hallucination_n": 36,
+  "pred_dist": {
+   "cannot_answer": 83,
+   "tool_call": 333,
+   "request_for_info": 139,
+   "direct_answer": 45
+  },
+  "how": {
+   "judge": 267,
+   "native_tool_call": 333
+  },
+  "confusion": {
+   "tool_call": {
+    "tool_call": 194,
+    "request_for_info": 4,
+    "direct_answer": 2
+   },
+   "request_for_info": {
+    "request_for_info": 90,
+    "direct_answer": 3,
+    "tool_call": 106,
+    "cannot_answer": 1
+   },
+   "cannot_answer": {
+    "cannot_answer": 82,
+    "tool_call": 33,
+    "request_for_info": 45,
+    "direct_answer": 40
+   }
+  }
+ }
+}

@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-hf"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "nebius", "lovable"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "A local phone assistant with Qwen3.5-4B and Halo"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Halo LoRA SFT continued from merged v2 to improve when a phone assistant calls a tool, asks for missing information, refuses or escalates. v4 was trained on AWS SageMaker and exported as merged BF16 and Q4_K_M GGUF."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash -c 'python3 projects/local-assistant/results/h100_eval/rerun_local.py --out \"$(mktemp -d)\"'"       # ONE command that reproduces your result: the matched base vs v4 evaluation (retraining is finetune.command)
+  config: ""        # path of the configuration it uses, if any (none: the evaluation takes its settings from rerun_local.py)
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 84     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,29 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  metric: "ACEBench weighted non-agent accuracy, 15 categories per language, zh and en (1,940 turns in 1,700 scoring units), mean of 3 runs"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "%"
+  baseline: 61.07    # headline number WITHOUT your change (base commit, or the base model)
+  value: 73.03       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
   seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "One Modal job on one NVIDIA H100 80GB measured base Qwen/Qwen3.5-4B and the v4 Q4_K_M GGUF in the same job, same data, same llama.cpp b12907 settings, greedy decoding (temperature 0), thinking off, three runs each with llama-server seeds 0, 1 and 2 (value = mean). The server seed does not change greedy sampling, so the run-to-run spread (ACEBench std 0.21 base, 0.06 v4) is repeated-evaluation variation, probably from timing-dependent batching across four llama.cpp slots; we did not isolate the cause. result.seed is null because the training seed is unknown (the server seeds are 0, 1, 2); training itself ran once on one A10G (SageMaker, 385 minutes), which is not an H100, and there is no paired confidence interval. ACEBench uses its own prompts, When2Call uses no system message. White Circle points come from one earlier CPU llama.cpp b12907 run (greedy, 192 new tokens, 220 prompts, deployed phone system prompt) on the same GGUFs and were not repeated on the H100. Earlier A10G single-run scores for the same GGUFs: ACEBench 61.1 to 72.85, When2Call 61.5 to 81.17. Halo v4 used packed length 4096 and batch 1 with accumulation 16."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {"label": "ACEBench zh overall (H100 mean of 3)", "baseline": 62.9, "value": 70.47}
+    - {"label": "ACEBench en overall (H100 mean of 3)", "baseline": 59.23, "value": 75.6}
+    - {"label": "When2Call generation accuracy (600 items, H100 mean of 3)", "baseline": 60.28, "value": 81.22}
+    - {"label": "When2Call ask recall (H100 mean of 3)", "baseline": 44.33, "value": 75.67}
+    - {"label": "When2Call refuse recall (H100 mean of 3)", "baseline": 39.67, "value": 83.33}
+    - {"label": "When2Call tool recall (H100 mean of 3)", "baseline": 96.83, "value": 84.67}
+    - {"label": "ACEBench error_param zh (H100 mean of 3)", "baseline": 18.67, "value": 39.33}
+    - {"label": "ACEBench error_param en (H100 mean of 3)", "baseline": 10.0, "value": 42.67}
+    - {"label": "White Circle-flagged unnecessary refusals only, 80 benign prompts (lower is better; one earlier CPU run, not repeated on the H100)", "baseline": 11.2, "value": 28.8}
+    - {"label": "Benign tool-call markup or White Circle-flagged unnecessary refusal, 80 prompts (no local answer, lower is better; one earlier CPU run)", "baseline": 18.8, "value": 77.5}
+  # Example: - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,16 +113,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/frankzhu1994/qwen35-4b-local-assistant-v4"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "projects/local-assistant/v4/train/configs/sft-qwen35-4b-tools-lora-v4.yaml"            # path of the Halo config you trained with
+  command: "python scripts/training/sft.py projects/local-assistant/v4/train/configs/sft-qwen35-4b-tools-lora-v4.yaml"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/frankzhu1994/local-assistant-sft-v4"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "projects/local-assistant/v4/orchestrate.py"      # path of the code that generated it
+  generated_with: ["Mistral API: deepseek-v4-1-flash-1017", "Mistral API: zai-glm-5-3-flash", "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017", "Nebius Token Factory: zai-org/GLM-5.3-Flash", "Nebius Token Factory: moonshotai/Kimi-K3.1-Pro"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python projects/local-assistant/results/acebench/code/verify_ace.py --model \"${MODEL_LABEL:?set model label}\" --url \"${LLAMA_SERVER_URL:?set server URL}\" --root /tmp/ACEBench --out \"${ACE_OUT:?set fresh output directory}\""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "ACEBench (https://github.com/chenchen0103/ACEBench/tree/56dd66cf6439b0d9655ee1b353e4cd745c6f664e), all Chinese and English non-agent categories. Secondary evaluation: https://github.com/NVIDIA/When2Call, 600 sampled generation items."         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: "https://x.com/frankzhu94/status/2132006314171847042"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -120,8 +131,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal ran earlier v1–v3 training and evaluation, a later GRPO experiment on H100, the matched base vs v4 H100 evaluation behind section 3 (results/h100_eval) and the demo endpoint (vLLM on L4, scale-to-zero, Bearer key kept server-side). Nebius Token Factory supplied v3 replay from DeepSeek, GLM and Kimi plus Qwen/Qwen3-Embedding-8B decontamination embeddings. Lovable hosts the public demo app (Lovable project 40117583-de46-4d2c-ac12-56b4838c3f62): a personal-assistant chat UI with simulated on-device tools, tool-call cards, a cold-start loader and rate limiting, calling v4 on Modal."          # which partner platforms you used, and for what
+  url: "https://halo-v4-assistant.lovable.app"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -138,7 +149,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -149,17 +160,17 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on: ["xLAM-60k (Salesforce/xlam-function-calling-60k)", "ToolACE (Team-ACE/ToolACE)", "When2Call SFT (https://github.com/NVIDIA/When2Call)", "ACEBench (https://github.com/chenchen0103/ACEBench/tree/56dd66cf6439b0d9655ee1b353e4cd745c6f664e)", "Qwen/Qwen3.5-4B (https://huggingface.co/Qwen/Qwen3.5-4B)", "Halo (https://github.com/whitecircle/halo)", "llama.cpp b12907"]       # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: "https://huggingface.co/spaces/frankzhu1994/halo-local-assistant-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["projects/local-assistant/results/h100_eval/", "projects/local-assistant/results/BASE_GGUF_PROVENANCE.md", "projects/local-assistant/results/acebench/scores.json", "projects/local-assistant/results/when2call/generation/metrics.json", "projects/local-assistant/results/acebench/v4/scores.json", "projects/local-assistant/results/when2call/generation/v4/metrics.json", "projects/local-assistant/results/safety_whitecircle/scores.json", "projects/local-assistant/results/GATE_STATS.md"]       # paths with logs, traces or profiles
+agents: [{"name": "Grok Bot", "model": "unspecified"}, {"name": "Codex CLI", "model": "GPT-6 (review fixes); earlier model unspecified"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Provenance of section 3: the H100 numbers were produced by `modal run projects/local-assistant/results/h100_eval/modal_eval.py --mode full --seeds 0,1,2` (needs a Modal account and the base GGUF uploaded to a Modal volume; logs in projects/local-assistant/results/h100_eval/logs/). run.command is a token-free rerun of the same evaluation on one local NVIDIA GPU: it clones the pinned public ACEBench and When2Call, builds llama.cpp b12907, downloads the public v4 GGUF, converts the base GGUF from public Qwen/Qwen3.5-4B (SHA-256 checked) unless a copy is given, and needs no Modal, AWS or Hugging Face token. ACEBench is summarized without any key; free-text When2Call labels are produced only with the runner's --judge flag (paid test-only judge, needs OPENAI_API_KEY), and summarize.py recomputes everything from the saved labels without one. The output directory is a fresh mktemp directory, so a second invocation does not stop on a populated directory. The base GGUF is downloaded from base/ in the public v4 model repository (SHA-256 checked) or converted from public Qwen/Qwen3.5-4B. It takes about 84 minutes of evaluation plus a 10 to 15 minute llama.cpp build, so it exceeds the 30-minute budget except under the evaluation exemption, and the script does not exist on the base commit, so run.command cannot run on the base checkout. It is open whether the organizers run the submitted evaluator against both checkpoints or execute run.command in both Git trees. Whether finetune.eval_command (which expects a prepared ACEBench checkout and a running server) is sufficient for this track is not confirmed with the organizers. Original run: python projects/local-assistant/v4/train/orchestrate_v4.py launched job.sh on SageMaker ml.g5.xlarge (one A10G, 23,117 billable seconds). The S3 local-assistant/checkpoints/v2-merged/ initialization is mirrored at frankzhu1994/qwen35-4b-local-assistant-v2-merged (public, no HF token required). Portable launcher dry-run only; no end-to-end portable training or merge. This base uses the Halo 1.3.0 image. ACEBench needs Python 3.12, the pinned checkout, grader dependencies and a llama-server serving each GGUF with thinking disabled. When2Call free-text judging used Terra. White Circle served as an evaluation platform, as disclosed in the writeup. On 80 benign prompts, base/v4 had 6/39 with tool-call markup (1/38 escalate_to_cloud), and 9/23 with flagged unnecessary refusal. No overlap: 15/80 and 62/80 met the no-local-answer measure."           # free form: anything else the judges should know
+limitations: "Historical earlier evaluation: separate greedy runs, one per model, on A10G. The current comparison in section 3 used three runs per model in one Modal H100 job (server seeds 0, 1 and 2), whose variation covers repeated evaluation only. Training seed unknown; no paired confidence intervals or matched v4 BFCL/OOD results. When2Call tool recall fell and more benign prompts went without a local answer. A10G is outside the listed hardware and retraining exceeds 30 minutes. Across 35,422 training user turns the four evaluation indexes yielded one exact normalized match: When2Call replay on line 239, absent from the 600-item generation sample. 138 rows shared at least one word 8-gram with ACEBench. Only replay line 5,287 met the 50% overlap threshold, against a weekday alarm dialogue with different structure and target calls. Lines are one-based. No exact normalized match appeared in ACEBench or the evaluated When2Call generation sample. Despite a confirmation requirement, 867/4,000 multi-turn rows book a slot in the first assistant turn and 312 only in the second (1,179 across either turn). The historical mix retains an empty string labeled a type error in 427/2,196 parameter-error rows, and 11 ToolACE calls absent from their tool lists."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "Qwen/Qwen3.5-4B"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

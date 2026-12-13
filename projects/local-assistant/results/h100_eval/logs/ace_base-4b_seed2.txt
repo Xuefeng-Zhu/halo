@@ -1,0 +1,34 @@
+$ python /code/acebench/verify_ace.py --model base-4b --url http://127.0.0.1:8080 --root /opt/ACEBench --out /vol/runs/full-20261213-h100/acebench/base-4b_seed2
+[base-4b] zh normal_single_turn_single_function n=100 new=100
+[base-4b] zh normal_single_turn_parallel_function n=100 new=100
+[base-4b] zh normal_multi_turn_user_adjust n=116 new=116
+[base-4b] zh normal_multi_turn_user_switch n=101 new=101
+[base-4b] zh normal_similar_api n=50 new=50
+[base-4b] zh normal_preference n=50 new=50
+[base-4b] zh normal_atom_bool n=50 new=50
+[base-4b] zh normal_atom_enum n=50 new=50
+[base-4b] zh normal_atom_number n=50 new=50
+[base-4b] zh normal_atom_list n=50 new=50
+[base-4b] zh normal_atom_object_deep n=50 new=50
+[base-4b] zh normal_atom_object_short n=50 new=50
+[base-4b] zh special_incomplete n=50 new=50
+[base-4b] zh special_error_param n=50 new=50
+[base-4b] zh special_irrelevant n=50 new=50
+[base-4b] en normal_single_turn_single_function n=100 new=100
+[base-4b] en normal_single_turn_parallel_function n=100 new=100
+[base-4b] en normal_multi_turn_user_adjust n=123 new=123
+[base-4b] en normal_multi_turn_user_switch n=100 new=100
+[base-4b] en normal_similar_api n=50 new=50
+[base-4b] en normal_preference n=50 new=50
+[base-4b] en normal_atom_bool n=50 new=50
+[base-4b] en normal_atom_enum n=50 new=50
+[base-4b] en normal_atom_number n=50 new=50
+[base-4b] en normal_atom_list n=50 new=50
+[base-4b] en normal_atom_object_deep n=50 new=50
+[base-4b] en normal_atom_object_short n=50 new=50
+[base-4b] en special_incomplete n=50 new=50
+[base-4b] en special_error_param n=50 new=50
+[base-4b] en special_irrelevant n=50 new=50
+zh: 967 turns, 850 scored units
+en: 973 turns, 850 scored units
+{"base-4b": {"zh": 63.3, "en": 59.3, "overall": 61.3}}

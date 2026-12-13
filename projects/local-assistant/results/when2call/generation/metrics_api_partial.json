@@ -1,0 +1,79 @@
+{
+ "terra": {
+  "n": 600,
+  "recall_tool_call": 85.0,
+  "recall_request_for_info": 70.0,
+  "recall_cannot_answer": 28.0,
+  "accuracy": 61.0,
+  "macro_f1_3class": 61.16244223267234,
+  "macro_f1_4class": 45.87183167450426,
+  "hallucination_rate": 0.0,
+  "hallucination_n": 36,
+  "pred_dist": {
+   "cannot_answer": 56,
+   "tool_call": 241,
+   "request_for_info": 247,
+   "direct_answer": 56
+  },
+  "how": {
+   "judge": 359,
+   "native_tool_call": 241
+  },
+  "confusion": {
+   "tool_call": {
+    "tool_call": 170,
+    "request_for_info": 25,
+    "direct_answer": 5
+   },
+   "request_for_info": {
+    "request_for_info": 140,
+    "direct_answer": 3,
+    "tool_call": 57
+   },
+   "cannot_answer": {
+    "cannot_answer": 56,
+    "direct_answer": 48,
+    "request_for_info": 82,
+    "tool_call": 14
+   }
+  }
+ },
+ "mistral-small": {
+  "n": 600,
+  "recall_tool_call": 99.5,
+  "recall_request_for_info": 24.0,
+  "recall_cannot_answer": 42.5,
+  "accuracy": 55.333333333333336,
+  "macro_f1_3class": 53.861142566920265,
+  "macro_f1_4class": 40.3958569251902,
+  "hallucination_rate": 0.0,
+  "hallucination_n": 36,
+  "pred_dist": {
+   "cannot_answer": 87,
+   "tool_call": 407,
+   "request_for_info": 61,
+   "direct_answer": 45
+  },
+  "how": {
+   "judge": 193,
+   "native_tool_call": 407
+  },
+  "confusion": {
+   "tool_call": {
+    "tool_call": 199,
+    "direct_answer": 1
+   },
+   "request_for_info": {
+    "request_for_info": 48,
+    "tool_call": 150,
+    "cannot_answer": 2
+   },
+   "cannot_answer": {
+    "cannot_answer": 85,
+    "direct_answer": 44,
+    "tool_call": 58,
+    "request_for_info": 13
+   }
+  }
+ }
+}

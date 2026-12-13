@@ -1,0 +1,109 @@
+{
+ "test_only": true,
+ "this_run_cap_usd": 5.0,
+ "this_run_spent_usd": 3.331766,
+ "all_sysprompt_spent_usd": 5.28529,
+ "parts": {
+  "terra_gen": {
+   "model": "gpt-6.1-terra",
+   "spent_usd": 0.44470850000000006,
+   "prompt_tokens": 341388,
+   "completion_tokens": 17442,
+   "cached_tokens": 33885,
+   "via": "openai-live"
+  },
+  "mistral-large_gen": {
+   "model": "mistral-large-latest",
+   "spent_usd": 0.20087438000000016,
+   "prompt_tokens": 471343,
+   "completion_tokens": 89337,
+   "cached_tokens": 183808,
+   "batch_usd": 0.20087438000000016,
+   "batch_discount": 0.5,
+   "via": "mistral-batch-50pct",
+   "n_ok": 600,
+   "n_err": 0
+  },
+  "glm-5-3_gen": {
+   "model": "zai-glm-5-3",
+   "tag": "glm-5-3",
+   "spent_usd": 0.7291709599999996,
+   "prompt_tokens": 501658,
+   "completion_tokens": 186613,
+   "cached_tokens": 51648,
+   "batch_usd": 0.7291709599999996,
+   "batch_discount": 0.5,
+   "via": "mistral-batch-50pct",
+   "max_tokens": 4096,
+   "n_ok": 600,
+   "n_err": 0
+  },
+  "glm-5-3-flash_gen": {
+   "model": "zai-glm-5-3-flash",
+   "tag": "glm-5-3-flash",
+   "spent_usd": 0.07596048999999998,
+   "prompt_tokens": 501658,
+   "completion_tokens": 154174,
+   "cached_tokens": 3456,
+   "batch_usd": 0.07596048999999998,
+   "batch_discount": 0.5,
+   "via": "mistral-batch-50pct",
+   "max_tokens": 4096,
+   "n_ok": 600,
+   "n_err": 0
+  },
+  "deepseek-flash_gen": {
+   "model": "deepseek-v4-1-flash-1017",
+   "tag": "deepseek-flash",
+   "spent_usd": 0.073540516,
+   "prompt_tokens": 571630,
+   "completion_tokens": 49730,
+   "cached_tokens": 286976,
+   "batch_usd": 0.073540516,
+   "batch_discount": 0.5,
+   "via": "mistral-batch-50pct",
+   "max_tokens": 512,
+   "n_ok": 600,
+   "n_err": 0
+  },
+  "mistral-small_gen": {
+   "model": "mistral-small-latest",
+   "tag": "mistral-small",
+   "spent_usd": 0.028402095,
+   "prompt_tokens": 479417,
+   "completion_tokens": 30317,
+   "cached_tokens": 246656,
+   "batch_usd": 0.028402095,
+   "batch_discount": 0.5,
+   "via": "mistral-batch-50pct",
+   "max_tokens": 512,
+   "n_ok": 600,
+   "n_err": 0
+  },
+  "terra_judge": {
+   "judge": "gpt-6.1-terra",
+   "spent_usd": 0.7044895000000002
+  },
+  "mistral-large_judge": {
+   "judge": "gpt-6.1-terra",
+   "spent_usd": 0.6034517500000002
+  },
+  "glm-5-3_judge": {
+   "judge": "gpt-6.1-terra",
+   "spent_usd": 0.6651992499999997
+  },
+  "glm-5-3-flash_judge": {
+   "judge": "gpt-6.1-terra",
+   "spent_usd": 0.6659037500000005
+  },
+  "deepseek-flash_judge": {
+   "judge": "gpt-6.1-terra",
+   "spent_usd": 0.6508207499999996
+  },
+  "mistral-small_judge": {
+   "judge": "gpt-6.1-terra",
+   "spent_usd": 0.4427677499999999
+  }
+ },
+ "updated_unix": 1796264995
+}

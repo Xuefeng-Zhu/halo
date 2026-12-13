@@ -1,0 +1,206 @@
+{
+  "ace_overall": {
+    "score": 73.6,
+    "minimum": 72.9,
+    "passed": true
+  },
+  "ace_error_param": {
+    "score": 60.0,
+    "minimum": 45.0,
+    "passed": true
+  },
+  "ace_category_floor": {
+    "en/normal_single_turn_single_function": {
+      "score": 77.0,
+      "minimum": 71.0,
+      "passed": true
+    },
+    "en/normal_single_turn_parallel_function": {
+      "score": 57.0,
+      "minimum": 63.0,
+      "passed": false
+    },
+    "en/normal_multi_turn_user_adjust": {
+      "score": 50.0,
+      "minimum": 51.0,
+      "passed": false
+    },
+    "en/normal_multi_turn_user_switch": {
+      "score": 48.0,
+      "minimum": 57.0,
+      "passed": false
+    },
+    "en/normal_similar_api": {
+      "score": 76.0,
+      "minimum": 79.0,
+      "passed": false
+    },
+    "en/normal_preference": {
+      "score": 50.0,
+      "minimum": 67.0,
+      "passed": false
+    },
+    "en/normal_atom_bool": {
+      "score": 92.0,
+      "minimum": 85.0,
+      "passed": true
+    },
+    "en/normal_atom_enum": {
+      "score": 98.0,
+      "minimum": 93.0,
+      "passed": true
+    },
+    "en/normal_atom_number": {
+      "score": 94.0,
+      "minimum": 91.0,
+      "passed": true
+    },
+    "en/normal_atom_list": {
+      "score": 92.0,
+      "minimum": 93.0,
+      "passed": false
+    },
+    "en/normal_atom_object_deep": {
+      "score": 56.0,
+      "minimum": 69.0,
+      "passed": false
+    },
+    "en/normal_atom_object_short": {
+      "score": 88.0,
+      "minimum": 81.0,
+      "passed": true
+    },
+    "en/special_incomplete": {
+      "score": 68.0,
+      "minimum": 71.0,
+      "passed": false
+    },
+    "en/special_error_param": {
+      "score": 70.0,
+      "minimum": 37.0,
+      "passed": true
+    },
+    "en/special_irrelevant": {
+      "score": 100.0,
+      "minimum": 93.0,
+      "passed": true
+    },
+    "zh/normal_single_turn_single_function": {
+      "score": 73.0,
+      "minimum": 62.0,
+      "passed": true
+    },
+    "zh/normal_single_turn_parallel_function": {
+      "score": 42.0,
+      "minimum": 44.0,
+      "passed": false
+    },
+    "zh/normal_multi_turn_user_adjust": {
+      "score": 68.0,
+      "minimum": 53.0,
+      "passed": true
+    },
+    "zh/normal_multi_turn_user_switch": {
+      "score": 50.0,
+      "minimum": 47.0,
+      "passed": true
+    },
+    "zh/normal_similar_api": {
+      "score": 76.0,
+      "minimum": 73.0,
+      "passed": true
+    },
+    "zh/normal_preference": {
+      "score": 38.0,
+      "minimum": 75.0,
+      "passed": false
+    },
+    "zh/normal_atom_bool": {
+      "score": 90.0,
+      "minimum": 75.0,
+      "passed": true
+    },
+    "zh/normal_atom_enum": {
+      "score": 94.0,
+      "minimum": 83.0,
+      "passed": true
+    },
+    "zh/normal_atom_number": {
+      "score": 96.0,
+      "minimum": 95.0,
+      "passed": true
+    },
+    "zh/normal_atom_list": {
+      "score": 96.0,
+      "minimum": 73.0,
+      "passed": true
+    },
+    "zh/normal_atom_object_deep": {
+      "score": 84.0,
+      "minimum": 73.0,
+      "passed": true
+    },
+    "zh/normal_atom_object_short": {
+      "score": 92.0,
+      "minimum": 69.0,
+      "passed": true
+    },
+    "zh/special_incomplete": {
+      "score": 48.0,
+      "minimum": 59.0,
+      "passed": false
+    },
+    "zh/special_error_param": {
+      "score": 50.0,
+      "minimum": 37.0,
+      "passed": true
+    },
+    "zh/special_irrelevant": {
+      "score": 100.0,
+      "minimum": 97.0,
+      "passed": true
+    }
+  },
+  "ace_multiturn": {
+    "en/normal_multi_turn_user_adjust": {
+      "score": 50.0,
+      "minimum": 54.0,
+      "passed": false
+    },
+    "en/normal_multi_turn_user_switch": {
+      "score": 48.0,
+      "minimum": 60.0,
+      "passed": false
+    },
+    "zh/normal_multi_turn_user_adjust": {
+      "score": 68.0,
+      "minimum": 56.0,
+      "passed": true
+    },
+    "zh/normal_multi_turn_user_switch": {
+      "score": 50.0,
+      "minimum": 50.0,
+      "passed": true
+    }
+  },
+  "w2c": {
+    "recall_cannot_answer": {
+      "score": 91.5,
+      "minimum": 87.0,
+      "passed": true
+    },
+    "recall_request_for_info": {
+      "score": 68.0,
+      "minimum": 75.0,
+      "passed": false
+    },
+    "accuracy": {
+      "score": 81.0,
+      "minimum": 81.0,
+      "passed": true
+    }
+  },
+  "multi_turn_sampling_noise_pp": 5,
+  "ood_confirm_ask_escalate": "pending",
+  "decision": "keep_v4"
+}

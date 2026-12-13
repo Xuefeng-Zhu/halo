@@ -1,0 +1,55 @@
+{
+ "in": 330,
+ "layer3_dropped": 7,
+ "final": 323,
+ "thresholds": {
+  "overlap_cos": 0.92,
+  "char4_jaccard": 0.6,
+  "within_set_same_category_cos": 0.78
+ },
+ "drop_reasons": {
+  "near_duplicate": 7
+ },
+ "nearest_train_cos": {
+  "mean": 0.5706673353910446,
+  "p50": 0.5645560026168823,
+  "p95": 0.6983042061328888,
+  "max": 0.8562993407249451
+ },
+ "nearest_old_test_cos": {
+  "mean": 0.4576839055978891,
+  "p50": 0.4561384618282318,
+  "p95": 0.5893128901720048,
+  "max": 0.6948971152305603
+ },
+ "n_train_ref_texts": 45186,
+ "n_old_test_texts": 156,
+ "by_category": {
+  "ask": 33,
+  "confirm": 42,
+  "escalate": 25,
+  "local_easy": 42,
+  "multistep": 40,
+  "no_tool": 37,
+  "parallel": 34,
+  "personal": 31,
+  "single": 39
+ },
+ "by_lang": {
+  "en": 202,
+  "zh": 63,
+  "mix": 58
+ },
+ "by_generator": {
+  "mistral:mistral-large-latest": 150,
+  "openai:gpt-6.2-astra": 97,
+  "openai:gpt-6.2-sol": 76
+ },
+ "zh_or_mix_share": 0.3746130030959752,
+ "balance_check": {
+  "target_per_category": 33,
+  "categories_below_25": [],
+  "zh_mix_target": 0.35,
+  "zh_mix_ok": true
+ }
+}

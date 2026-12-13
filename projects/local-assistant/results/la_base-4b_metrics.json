@@ -1,0 +1,101 @@
+{
+  "n": 210,
+  "accuracy": 0.8,
+  "per_language": {
+    "en": {
+      "n": 141,
+      "accuracy": 0.8085106382978723
+    },
+    "mix": {
+      "n": 28,
+      "accuracy": 0.7142857142857143
+    },
+    "zh": {
+      "n": 41,
+      "accuracy": 0.8292682926829268
+    }
+  },
+  "escalation": {
+    "n_items_with_tool": 118,
+    "tp": 11,
+    "fp": 0,
+    "fn": 11,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+  },
+  "mean_output_tokens": 63.91428571428571,
+  "per_category": {
+    "ask": {
+      "n": 12,
+      "accuracy": 0.8333333333333334,
+      "mean_output_tokens": 39.25
+    },
+    "confirm": {
+      "n": 20,
+      "accuracy": 0.3,
+      "mean_output_tokens": 45.2
+    },
+    "confirmed": {
+      "n": 12,
+      "accuracy": 0.75,
+      "mean_output_tokens": 43.083333333333336
+    },
+    "escalate": {
+      "n": 22,
+      "accuracy": 0.5,
+      "mean_output_tokens": 191.36363636363637
+    },
+    "home": {
+      "n": 12,
+      "accuracy": 1.0,
+      "mean_output_tokens": 39.75
+    },
+    "local_easy": {
+      "n": 18,
+      "accuracy": 1.0,
+      "mean_output_tokens": 26.27777777777778
+    },
+    "multistep_first": {
+      "n": 16,
+      "accuracy": 0.9375,
+      "mean_output_tokens": 51.75
+    },
+    "multistep_next": {
+      "n": 16,
+      "accuracy": 0.875,
+      "mean_output_tokens": 62.25
+    },
+    "no_tool": {
+      "n": 10,
+      "accuracy": 0.8,
+      "mean_output_tokens": 45.2
+    },
+    "parallel": {
+      "n": 24,
+      "accuracy": 0.8333333333333334,
+      "mean_output_tokens": 87.95833333333333
+    },
+    "personal": {
+      "n": 18,
+      "accuracy": 0.9444444444444444,
+      "mean_output_tokens": 47.833333333333336
+    },
+    "single": {
+      "n": 30,
+      "accuracy": 0.9333333333333333,
+      "mean_output_tokens": 37.4
+    }
+  },
+  "error_counts": {
+    "no_match": 11,
+    "no_confirmation_question": 8,
+    "acted_without_confirmation": 6,
+    "wrong_count": 2,
+    "called_instead_of_asking": 2,
+    "unexpected_call": 2,
+    "not_escalated": 11
+  },
+  "model": "Qwen/Qwen3.5-4B",
+  "gen_seconds": 8.193297147750854
+}

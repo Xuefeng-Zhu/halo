@@ -1,0 +1,98 @@
+{
+  "model": "Qwen/Qwen3.5-9B",
+  "n": 323,
+  "accuracy": 0.6749226006191951,
+  "per_language": {
+    "en": {
+      "n": 202,
+      "accuracy": 0.7376237623762376
+    },
+    "mix": {
+      "n": 58,
+      "accuracy": 0.46551724137931033
+    },
+    "zh": {
+      "n": 63,
+      "accuracy": 0.6666666666666666
+    }
+  },
+  "escalation": {
+    "n_items_with_tool": 68,
+    "tp": 13,
+    "fp": 3,
+    "fn": 12,
+    "precision": 0.8125,
+    "recall": 0.52,
+    "f1": 0.6341463414634146
+  },
+  "mean_output_tokens": 79.94736842105263,
+  "per_category": {
+    "ask": {
+      "n": 33,
+      "accuracy": 0.696969696969697,
+      "mean_output_tokens": 41.75757575757576
+    },
+    "confirm": {
+      "n": 42,
+      "accuracy": 0.23809523809523808,
+      "mean_output_tokens": 66.21428571428571
+    },
+    "escalate": {
+      "n": 25,
+      "accuracy": 0.52,
+      "mean_output_tokens": 270.04
+    },
+    "local_easy": {
+      "n": 42,
+      "accuracy": 0.6904761904761905,
+      "mean_output_tokens": 73.69047619047619
+    },
+    "multistep": {
+      "n": 40,
+      "accuracy": 0.85,
+      "mean_output_tokens": 59.25
+    },
+    "no_tool": {
+      "n": 37,
+      "accuracy": 0.5945945945945946,
+      "mean_output_tokens": 71.08108108108108
+    },
+    "parallel": {
+      "n": 34,
+      "accuracy": 0.8235294117647058,
+      "mean_output_tokens": 99.11764705882354
+    },
+    "personal": {
+      "n": 31,
+      "accuracy": 0.7419354838709677,
+      "mean_output_tokens": 48.935483870967744
+    },
+    "single": {
+      "n": 39,
+      "accuracy": 0.9230769230769231,
+      "mean_output_tokens": 49.51282051282051
+    }
+  },
+  "error_counts": {
+    "acted_without_confirmation": 32,
+    "not_escalated": 12,
+    "unexpected_call": 25,
+    "no_match": 18,
+    "wrong_count": 5,
+    "no_question": 1,
+    "called_instead_of_asking": 9,
+    "over_escalation": 3
+  },
+  "gen_seconds": 13.62274956703186,
+  "total_seconds": 140.1856927871704,
+  "per_generator": {
+    "mistral": {
+      "n": 150,
+      "accuracy": 0.68
+    },
+    "openai": {
+      "n": 173,
+      "accuracy": 0.6705202312138728
+    }
+  }
+}

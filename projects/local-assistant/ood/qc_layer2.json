@@ -1,0 +1,31 @@
+{
+ "in": 386,
+ "layer2_dropped": 56,
+ "after_layer2": 330,
+ "dropped_by_generator_category": {
+  "mistral/ask": 3,
+  "mistral/confirm": 1,
+  "mistral/escalate": 8,
+  "mistral/multistep": 6,
+  "mistral/no_tool": 1,
+  "mistral/parallel": 6,
+  "mistral/personal": 7,
+  "mistral/single": 3,
+  "openai/ask": 8,
+  "openai/confirm": 1,
+  "openai/escalate": 5,
+  "openai/no_tool": 2,
+  "openai/parallel": 3,
+  "openai/personal": 1,
+  "openai/single": 1
+ },
+ "verifier_errors": {
+  "called_instead_of_asking": 10,
+  "no_confirmation_question": 1,
+  "not_escalated": 13,
+  "wrong_count": 11,
+  "no_match": 16,
+  "unexpected_call": 4,
+  "no_question": 1
+ }
+}

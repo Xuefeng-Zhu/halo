@@ -1,0 +1,6210 @@
+[
+ {
+  "name": "send_money_to_friend",
+  "description": "Send money to a friend or contact via peer-to-peer transfer.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "recipient": {
+     "type": "string",
+     "description": "Name, phone number, or handle of the recipient."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Amount to send, in the account's default currency."
+    },
+    "currency": {
+     "type": "string",
+     "description": "ISO currency code, e.g. USD."
+    },
+    "note": {
+     "type": "string",
+     "description": "Optional memo attached to the payment."
+    },
+    "funding_source": {
+     "type": "string",
+     "enum": [
+      "checking",
+      "savings",
+      "credit_card",
+      "wallet"
+     ],
+     "description": "Account to fund the transfer from."
+    }
+   },
+   "required": [
+    "recipient",
+    "amount"
+   ]
+  },
+  "domain": "peer-to-peer payments (request money, split a bill, pay a friend back)"
+ },
+ {
+  "name": "request_money_from_contact",
+  "description": "Send a payment request to a contact asking them to pay you.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "contact": {
+     "type": "string",
+     "description": "Name, phone number, or handle of the person being asked to pay."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Amount being requested."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Optional reason for the request."
+    },
+    "due_date": {
+     "type": "string",
+     "description": "Optional due date in YYYY-MM-DD format."
+    }
+   },
+   "required": [
+    "contact",
+    "amount"
+   ]
+  },
+  "domain": "peer-to-peer payments (request money, split a bill, pay a friend back)"
+ },
+ {
+  "name": "split_bill_with_participants",
+  "description": "Split a bill among participants and send each their share request.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "total_amount": {
+     "type": "number",
+     "description": "Total bill amount to split."
+    },
+    "participants": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "List of participant names or handles."
+    },
+    "split_type": {
+     "type": "string",
+     "enum": [
+      "equal",
+      "custom",
+      "percentage"
+     ],
+     "description": "How to divide the bill."
+    },
+    "custom_shares": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Per-participant amounts or percentages when not equal."
+    },
+    "merchant": {
+     "type": "string",
+     "description": "Optional merchant name for the bill."
+    }
+   },
+   "required": [
+    "total_amount",
+    "participants",
+    "split_type"
+   ]
+  },
+  "domain": "peer-to-peer payments (request money, split a bill, pay a friend back)"
+ },
+ {
+  "name": "list_pending_payment_requests",
+  "description": "List incoming and outgoing peer-to-peer payment requests with status.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "direction": {
+     "type": "string",
+     "enum": [
+      "incoming",
+      "outgoing",
+      "both"
+     ],
+     "description": "Which requests to list."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "paid",
+      "declined",
+      "all"
+     ],
+     "description": "Filter by request status."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum number of requests to return."
+    }
+   },
+   "required": []
+  },
+  "domain": "peer-to-peer payments (request money, split a bill, pay a friend back)"
+ },
+ {
+  "name": "estimate_split_share",
+  "description": "Estimate each participant's share of a bill before creating requests.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "total_amount": {
+     "type": "number",
+     "description": "Total bill amount."
+    },
+    "num_people": {
+     "type": "integer",
+     "description": "Number of people splitting the bill."
+    },
+    "tip_percent": {
+     "type": "number",
+     "description": "Optional tip percentage to include."
+    },
+    "include_tax": {
+     "type": "boolean",
+     "description": "Whether tax is already included in the total."
+    }
+   },
+   "required": [
+    "total_amount",
+    "num_people"
+   ]
+  },
+  "domain": "peer-to-peer payments (request money, split a bill, pay a friend back)"
+ },
+ {
+  "name": "enroll_bill_autopay",
+  "description": "Enroll a phone or utility bill in automatic recurring payment using a saved payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "biller_account_id": {
+     "type": "string",
+     "description": "Identifier of the biller account to enroll."
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method to charge each cycle."
+    },
+    "autopay_start_date": {
+     "type": "string",
+     "description": "Date autopay begins, YYYY-MM-DD."
+    },
+    "pay_full_balance": {
+     "type": "boolean",
+     "description": "If true pay full statement balance; otherwise pay the configured amount."
+    },
+    "fixed_amount": {
+     "type": "number",
+     "description": "Optional fixed amount to pay each cycle when not paying full balance."
+    }
+   },
+   "required": [
+    "biller_account_id",
+    "payment_method_id",
+    "autopay_start_date"
+   ]
+  },
+  "domain": "utility and phone bill autopay / one-off payment"
+ },
+ {
+  "name": "submit_oneoff_bill_payment",
+  "description": "Submit a single immediate payment toward a phone or utility bill.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "biller_account_id": {
+     "type": "string",
+     "description": "Biller account receiving the payment."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Payment amount in account currency."
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method to charge."
+    },
+    "payment_date": {
+     "type": "string",
+     "description": "Date to process payment, YYYY-MM-DD."
+    },
+    "memo": {
+     "type": "string",
+     "description": "Optional note attached to the payment."
+    }
+   },
+   "required": [
+    "biller_account_id",
+    "amount",
+    "payment_method_id"
+   ]
+  },
+  "domain": "utility and phone bill autopay / one-off payment"
+ },
+ {
+  "name": "list_upcoming_bill_due_dates",
+  "description": "List upcoming due dates and amounts for the user's phone and utility bills.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "biller_account_id": {
+     "type": "string",
+     "description": "Optional filter for a single biller account."
+    },
+    "within_days": {
+     "type": "integer",
+     "description": "Look-ahead window in days."
+    },
+    "include_autopay_status": {
+     "type": "boolean",
+     "description": "Whether to include autopay enrollment status per bill."
+    }
+   },
+   "required": []
+  },
+  "domain": "utility and phone bill autopay / one-off payment"
+ },
+ {
+  "name": "quote_autopay_savings",
+  "description": "Estimate discounts or fees the user would get by enrolling a bill in autopay.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "biller_account_id": {
+     "type": "string",
+     "description": "Biller account to estimate for."
+    },
+    "payment_method_type": {
+     "type": "string",
+     "enum": [
+      "bank_account",
+      "debit_card",
+      "credit_card"
+     ],
+     "description": "Payment method type to assume for the estimate."
+    }
+   },
+   "required": [
+    "biller_account_id"
+   ]
+  },
+  "domain": "utility and phone bill autopay / one-off payment"
+ },
+ {
+  "name": "preview_bill_payment_schedule",
+  "description": "Preview a draft autopay or one-off payment schedule without submitting anything.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "biller_account_id": {
+     "type": "string",
+     "description": "Biller account to preview."
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "autopay",
+      "one_off"
+     ],
+     "description": "Whether to preview recurring autopay or a single payment."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Start date for the preview, YYYY-MM-DD."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Optional amount to preview for a one-off payment."
+    },
+    "cycles": {
+     "type": "integer",
+     "description": "Number of cycles to preview for autopay."
+    }
+   },
+   "required": [
+    "biller_account_id",
+    "mode",
+    "start_date"
+   ]
+  },
+  "domain": "utility and phone bill autopay / one-off payment"
+ },
+ {
+  "name": "search_intercity_bus_routes",
+  "description": "Search available intercity bus routes between two cities for a given date.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "origin_city": {
+     "type": "string",
+     "description": "Departure city name."
+    },
+    "destination_city": {
+     "type": "string",
+     "description": "Arrival city name."
+    },
+    "travel_date": {
+     "type": "string",
+     "description": "Travel date in YYYY-MM-DD format."
+    },
+    "passengers": {
+     "type": "integer",
+     "description": "Number of passengers.",
+     "minimum": 1
+    },
+    "max_price": {
+     "type": "number",
+     "description": "Maximum ticket price filter."
+    }
+   },
+   "required": [
+    "origin_city",
+    "destination_city",
+    "travel_date"
+   ]
+  },
+  "domain": "train and intercity bus tickets"
+ },
+ {
+  "name": "check_train_seat_availability",
+  "description": "Check seat availability and fare classes for a specific train trip.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "train_number": {
+     "type": "string",
+     "description": "Train service number."
+    },
+    "departure_date": {
+     "type": "string",
+     "description": "Departure date in YYYY-MM-DD format."
+    },
+    "seat_class": {
+     "type": "string",
+     "description": "Seat class to check.",
+     "enum": [
+      "economy",
+      "business",
+      "first",
+      "sleeper"
+     ]
+    },
+    "passengers": {
+     "type": "integer",
+     "description": "Number of passengers.",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "train_number",
+    "departure_date"
+   ]
+  },
+  "domain": "train and intercity bus tickets"
+ },
+ {
+  "name": "book_train_ticket",
+  "description": "Book and pay for a train ticket for specified passengers.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "train_number": {
+     "type": "string",
+     "description": "Train service number."
+    },
+    "departure_date": {
+     "type": "string",
+     "description": "Departure date in YYYY-MM-DD format."
+    },
+    "departure_time": {
+     "type": "string",
+     "description": "Departure time in HH:MM format."
+    },
+    "seat_class": {
+     "type": "string",
+     "description": "Seat class to book.",
+     "enum": [
+      "economy",
+      "business",
+      "first",
+      "sleeper"
+     ]
+    },
+    "passenger_names": {
+     "type": "array",
+     "description": "Full names of all passengers.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "payment_method": {
+     "type": "string",
+     "description": "Payment method to charge.",
+     "enum": [
+      "credit_card",
+      "debit_card",
+      "wallet",
+      "bank_transfer"
+     ]
+    }
+   },
+   "required": [
+    "train_number",
+    "departure_date",
+    "seat_class",
+    "passenger_names",
+    "payment_method"
+   ]
+  },
+  "domain": "train and intercity bus tickets"
+ },
+ {
+  "name": "reserve_bus_seats",
+  "description": "Reserve and pay for specific seats on an intercity bus.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "route_id": {
+     "type": "string",
+     "description": "Bus route identifier."
+    },
+    "departure_date": {
+     "type": "string",
+     "description": "Departure date in YYYY-MM-DD format."
+    },
+    "seat_numbers": {
+     "type": "array",
+     "description": "Seat numbers to reserve.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "passenger_count": {
+     "type": "integer",
+     "description": "Number of passengers.",
+     "minimum": 1
+    },
+    "payment_method": {
+     "type": "string",
+     "description": "Payment method to charge.",
+     "enum": [
+      "credit_card",
+      "debit_card",
+      "wallet"
+     ]
+    }
+   },
+   "required": [
+    "route_id",
+    "departure_date",
+    "seat_numbers",
+    "passenger_count",
+    "payment_method"
+   ]
+  },
+  "domain": "train and intercity bus tickets"
+ },
+ {
+  "name": "share_trip_itinerary",
+  "description": "Share a booked train or bus trip itinerary with other people.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "booking_reference": {
+     "type": "string",
+     "description": "Booking reference code of the trip."
+    },
+    "recipient_contacts": {
+     "type": "array",
+     "description": "Phone numbers or emails to share the itinerary with.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "channel": {
+     "type": "string",
+     "description": "Sharing channel.",
+     "enum": [
+      "sms",
+      "email",
+      "chat"
+     ]
+    },
+    "include_seat_details": {
+     "type": "boolean",
+     "description": "Whether to include seat and coach details."
+    }
+   },
+   "required": [
+    "booking_reference",
+    "recipient_contacts",
+    "channel"
+   ]
+  },
+  "domain": "train and intercity bus tickets"
+ },
+ {
+  "name": "get_flight_checkin_status",
+  "description": "Check whether online check-in is open for a given flight and confirmation number.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "confirmation_code": {
+     "type": "string",
+     "description": "6-character booking reference"
+    },
+    "flight_number": {
+     "type": "string",
+     "description": "Airline flight number, e.g. UA1234"
+    },
+    "departure_date": {
+     "type": "string",
+     "description": "Departure date YYYY-MM-DD"
+    }
+   },
+   "required": [
+    "confirmation_code"
+   ]
+  },
+  "domain": "airline check-in, seat selection and boarding passes"
+ },
+ {
+  "name": "list_available_seats",
+  "description": "List open seats on a flight, optionally filtered by cabin and seat type.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "confirmation_code": {
+     "type": "string"
+    },
+    "cabin_class": {
+     "type": "string",
+     "enum": [
+      "economy",
+      "premium_economy",
+      "business",
+      "first"
+     ]
+    },
+    "seat_preference": {
+     "type": "string",
+     "enum": [
+      "window",
+      "aisle",
+      "middle",
+      "exit_row",
+      "extra_legroom"
+     ]
+    },
+    "passenger_count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9
+    }
+   },
+   "required": [
+    "confirmation_code"
+   ]
+  },
+  "domain": "airline check-in, seat selection and boarding passes"
+ },
+ {
+  "name": "assign_flight_seat",
+  "description": "Assign a specific seat to a passenger on their reservation, committing the seat change.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "confirmation_code": {
+     "type": "string"
+    },
+    "passenger_id": {
+     "type": "string",
+     "description": "Passenger identifier from the reservation"
+    },
+    "seat_number": {
+     "type": "string",
+     "description": "Seat like 14A"
+    },
+    "pay_fee": {
+     "type": "boolean",
+     "description": "Accept any seat selection fee if applicable"
+    }
+   },
+   "required": [
+    "confirmation_code",
+    "passenger_id",
+    "seat_number"
+   ]
+  },
+  "domain": "airline check-in, seat selection and boarding passes"
+ },
+ {
+  "name": "issue_mobile_boarding_pass",
+  "description": "Generate and deliver a mobile boarding pass to the passenger's phone or a shared contact.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "confirmation_code": {
+     "type": "string"
+    },
+    "passenger_id": {
+     "type": "string"
+    },
+    "delivery_channel": {
+     "type": "string",
+     "enum": [
+      "wallet",
+      "sms",
+      "email"
+     ]
+    },
+    "recipient": {
+     "type": "string",
+     "description": "Phone number or email if not the primary traveler"
+    },
+    "include_tsa_precheck": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "confirmation_code",
+    "passenger_id",
+    "delivery_channel"
+   ]
+  },
+  "domain": "airline check-in, seat selection and boarding passes"
+ },
+ {
+  "name": "check_baggage_allowance_and_fees",
+  "description": "Estimate checked and carry-on baggage allowance and fees for a reservation before paying.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "confirmation_code": {
+     "type": "string"
+    },
+    "fare_class": {
+     "type": "string",
+     "enum": [
+      "basic",
+      "main",
+      "flex",
+      "business",
+      "first"
+     ]
+    },
+    "checked_bags": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "carry_on_bags": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 3
+    }
+   },
+   "required": [
+    "confirmation_code"
+   ]
+  },
+  "domain": "airline check-in, seat selection and boarding passes"
+ },
+ {
+  "name": "search_vacation_rentals",
+  "description": "Search available vacation rentals by destination, dates, and guest count.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "destination": {
+     "type": "string",
+     "description": "City or region to search in"
+    },
+    "check_in_date": {
+     "type": "string",
+     "description": "Check-in date (YYYY-MM-DD)"
+    },
+    "check_out_date": {
+     "type": "string",
+     "description": "Check-out date (YYYY-MM-DD)"
+    },
+    "guests": {
+     "type": "integer",
+     "description": "Number of guests"
+    },
+    "property_type": {
+     "type": "string",
+     "enum": [
+      "apartment",
+      "house",
+      "villa",
+      "condo",
+      "cabin",
+      "any"
+     ],
+     "description": "Preferred property type"
+    },
+    "max_price_per_night": {
+     "type": "number",
+     "description": "Maximum nightly price filter"
+    }
+   },
+   "required": [
+    "destination",
+    "check_in_date",
+    "check_out_date",
+    "guests"
+   ]
+  },
+  "domain": "hotel and vacation rental booking"
+ },
+ {
+  "name": "check_hotel_room_rates",
+  "description": "Check current nightly rates and availability for a specific hotel.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "hotel_id": {
+     "type": "string",
+     "description": "Unique hotel identifier"
+    },
+    "check_in_date": {
+     "type": "string",
+     "description": "Check-in date (YYYY-MM-DD)"
+    },
+    "check_out_date": {
+     "type": "string",
+     "description": "Check-out date (YYYY-MM-DD)"
+    },
+    "room_type": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "deluxe",
+      "suite",
+      "any"
+     ],
+     "description": "Desired room type"
+    },
+    "adults": {
+     "type": "integer",
+     "description": "Number of adults"
+    }
+   },
+   "required": [
+    "hotel_id",
+    "check_in_date",
+    "check_out_date"
+   ]
+  },
+  "domain": "hotel and vacation rental booking"
+ },
+ {
+  "name": "book_hotel_reservation",
+  "description": "Book a hotel room and charge the payment method on file.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "hotel_id": {
+     "type": "string",
+     "description": "Unique hotel identifier"
+    },
+    "room_type": {
+     "type": "string",
+     "description": "Room type to reserve"
+    },
+    "check_in_date": {
+     "type": "string",
+     "description": "Check-in date (YYYY-MM-DD)"
+    },
+    "check_out_date": {
+     "type": "string",
+     "description": "Check-out date (YYYY-MM-DD)"
+    },
+    "guests": {
+     "type": "integer",
+     "description": "Number of guests"
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method to charge"
+    },
+    "special_requests": {
+     "type": "string",
+     "description": "Optional notes for the hotel"
+    }
+   },
+   "required": [
+    "hotel_id",
+    "room_type",
+    "check_in_date",
+    "check_out_date",
+    "guests",
+    "payment_method_id"
+   ]
+  },
+  "domain": "hotel and vacation rental booking"
+ },
+ {
+  "name": "reserve_vacation_rental",
+  "description": "Reserve a vacation rental for the selected dates and charge the deposit.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "listing_id": {
+     "type": "string",
+     "description": "Vacation rental listing identifier"
+    },
+    "check_in_date": {
+     "type": "string",
+     "description": "Check-in date (YYYY-MM-DD)"
+    },
+    "check_out_date": {
+     "type": "string",
+     "description": "Check-out date (YYYY-MM-DD)"
+    },
+    "guests": {
+     "type": "integer",
+     "description": "Number of guests"
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method for deposit"
+    },
+    "instant_book": {
+     "type": "boolean",
+     "description": "Whether to use instant booking without host approval"
+    }
+   },
+   "required": [
+    "listing_id",
+    "check_in_date",
+    "check_out_date",
+    "guests",
+    "payment_method_id"
+   ]
+  },
+  "domain": "hotel and vacation rental booking"
+ },
+ {
+  "name": "share_booking_itinerary",
+  "description": "Share a booking itinerary with specified contacts via email or message.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "booking_id": {
+     "type": "string",
+     "description": "Booking or reservation identifier"
+    },
+    "recipient_emails": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Email addresses to share with"
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "email",
+      "sms",
+      "app_link"
+     ],
+     "description": "Delivery channel"
+    },
+    "include_payment_details": {
+     "type": "boolean",
+     "description": "Whether to include price and payment info"
+    },
+    "personal_message": {
+     "type": "string",
+     "description": "Optional note to recipients"
+    }
+   },
+   "required": [
+    "booking_id",
+    "recipient_emails",
+    "channel"
+   ]
+  },
+  "domain": "hotel and vacation rental booking"
+ },
+ {
+  "name": "purchase_ticket_order",
+  "description": "Buy and pay for selected tickets, issuing them to the user's account.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "event_id": {
+     "type": "string",
+     "description": "Identifier of the movie screening or concert."
+    },
+    "ticket_count": {
+     "type": "integer",
+     "description": "Number of tickets to purchase."
+    },
+    "seat_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Specific seat identifiers to purchase."
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Stored payment method to charge."
+    },
+    "ticket_type": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "premium",
+      "accessible",
+      "student"
+     ],
+     "description": "Ticket tier to buy."
+    }
+   },
+   "required": [
+    "event_id",
+    "ticket_count",
+    "payment_method_id"
+   ]
+  },
+  "domain": "cinema and concert tickets"
+ },
+ {
+  "name": "reserve_cinema_seats",
+  "description": "Hold cinema seats for a screening, locking them temporarily for checkout.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "screening_id": {
+     "type": "string",
+     "description": "Identifier of the movie screening."
+    },
+    "seat_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Seats to reserve."
+    },
+    "hold_minutes": {
+     "type": "integer",
+     "description": "Minutes to hold the seats before release."
+    }
+   },
+   "required": [
+    "screening_id",
+    "seat_ids"
+   ]
+  },
+  "domain": "cinema and concert tickets"
+ },
+ {
+  "name": "share_tickets_with_contacts",
+  "description": "Send purchased tickets to other people via contact identifiers.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "order_id": {
+     "type": "string",
+     "description": "Ticket order to share from."
+    },
+    "contact_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Recipients of the shared tickets."
+    },
+    "ticket_indices": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "description": "Which tickets in the order to transfer."
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional note included with the share."
+    }
+   },
+   "required": [
+    "order_id",
+    "contact_ids"
+   ]
+  },
+  "domain": "cinema and concert tickets"
+ },
+ {
+  "name": "search_showtimes_and_events",
+  "description": "Find movie screenings and concerts by title, venue, date, or genre.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Title, artist, or keyword to search."
+    },
+    "event_type": {
+     "type": "string",
+     "enum": [
+      "movie",
+      "concert"
+     ],
+     "description": "Limit results to movies or concerts."
+    },
+    "date": {
+     "type": "string",
+     "description": "Show date in YYYY-MM-DD format."
+    },
+    "venue_name": {
+     "type": "string",
+     "description": "Filter by venue name."
+    },
+    "genre": {
+     "type": "string",
+     "description": "Filter by genre or music style."
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "cinema and concert tickets"
+ },
+ {
+  "name": "check_seat_availability",
+  "description": "Check remaining seats and current prices for a screening or concert.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "event_id": {
+     "type": "string",
+     "description": "Screening or concert identifier."
+    },
+    "ticket_type": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "premium",
+      "accessible",
+      "student"
+     ],
+     "description": "Ticket tier to check."
+    },
+    "section": {
+     "type": "string",
+     "description": "Venue section to inspect."
+    }
+   },
+   "required": [
+    "event_id"
+   ]
+  },
+  "domain": "cinema and concert tickets"
+ },
+ {
+  "name": "hold_restaurant_table",
+  "description": "Place a temporary hold on a restaurant table for a party, locking in the slot before confirming.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "restaurant_id": {
+     "type": "string",
+     "description": "Unique identifier of the restaurant."
+    },
+    "party_size": {
+     "type": "integer",
+     "description": "Number of diners in the party.",
+     "minimum": 1
+    },
+    "reservation_date": {
+     "type": "string",
+     "description": "Date of the reservation in YYYY-MM-DD format."
+    },
+    "reservation_time": {
+     "type": "string",
+     "description": "Time of the reservation in HH:MM format."
+    },
+    "seating_preference": {
+     "type": "string",
+     "enum": [
+      "indoor",
+      "outdoor",
+      "bar",
+      "booth",
+      "no_preference"
+     ]
+    },
+    "hold_minutes": {
+     "type": "integer",
+     "description": "Minutes to hold the table before it expires.",
+     "minimum": 5,
+     "maximum": 30
+    }
+   },
+   "required": [
+    "restaurant_id",
+    "party_size",
+    "reservation_date",
+    "reservation_time"
+   ]
+  },
+  "domain": "restaurant table reservations (not delivery)"
+ },
+ {
+  "name": "confirm_table_reservation",
+  "description": "Finalize and confirm a held restaurant table reservation, committing the booking.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "hold_id": {
+     "type": "string",
+     "description": "Identifier of the temporary table hold to confirm."
+    },
+    "guest_name": {
+     "type": "string",
+     "description": "Name the reservation should be under."
+    },
+    "contact_phone": {
+     "type": "string",
+     "description": "Phone number for reservation notifications."
+    },
+    "special_requests": {
+     "type": "string",
+     "description": "Optional notes such as allergies or celebrations."
+    },
+    "deposit_authorized": {
+     "type": "boolean",
+     "description": "Whether the guest authorizes any required deposit."
+    }
+   },
+   "required": [
+    "hold_id",
+    "guest_name"
+   ]
+  },
+  "domain": "restaurant table reservations (not delivery)"
+ },
+ {
+  "name": "search_available_tables",
+  "description": "Search restaurants for open table slots matching party size, date, time, and cuisine.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "cuisine": {
+     "type": "string",
+     "description": "Preferred cuisine type, e.g. italian or sushi."
+    },
+    "party_size": {
+     "type": "integer",
+     "description": "Number of diners.",
+     "minimum": 1
+    },
+    "reservation_date": {
+     "type": "string",
+     "description": "Desired date in YYYY-MM-DD format."
+    },
+    "reservation_time": {
+     "type": "string",
+     "description": "Desired time in HH:MM format."
+    },
+    "neighborhood": {
+     "type": "string",
+     "description": "Area or neighborhood to search within."
+    },
+    "price_range": {
+     "type": "string",
+     "enum": [
+      "budget",
+      "moderate",
+      "upscale",
+      "fine_dining"
+     ]
+    }
+   },
+   "required": [
+    "party_size",
+    "reservation_date",
+    "reservation_time"
+   ]
+  },
+  "domain": "restaurant table reservations (not delivery)"
+ },
+ {
+  "name": "check_reservation_status",
+  "description": "Look up the current status and details of an existing table reservation.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "reservation_id": {
+     "type": "string",
+     "description": "Identifier of the reservation to check."
+    },
+    "contact_phone": {
+     "type": "string",
+     "description": "Phone number used for the reservation, if ID unknown."
+    },
+    "include_waitlist_position": {
+     "type": "boolean",
+     "description": "Whether to include waitlist position if applicable."
+    }
+   },
+   "required": []
+  },
+  "domain": "restaurant table reservations (not delivery)"
+ },
+ {
+  "name": "draft_reservation_invite",
+  "description": "Compose a draft invitation message with reservation details for review before sending to guests.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "reservation_id": {
+     "type": "string",
+     "description": "Reservation to reference in the invite."
+    },
+    "recipient_names": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names of guests to invite."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "casual",
+      "formal",
+      "festive"
+     ]
+    },
+    "include_map_link": {
+     "type": "boolean",
+     "description": "Whether to include a map link in the draft."
+    },
+    "custom_note": {
+     "type": "string",
+     "description": "Extra message to include in the draft."
+    }
+   },
+   "required": [
+    "reservation_id",
+    "recipient_names"
+   ]
+  },
+  "domain": "restaurant table reservations (not delivery)"
+ },
+ {
+  "name": "add_grocery_item",
+  "description": "Add a grocery item with quantity and unit to the shopping list.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "item_name": {
+     "type": "string",
+     "description": "Name of the grocery item"
+    },
+    "quantity": {
+     "type": "number",
+     "description": "Amount to buy"
+    },
+    "unit": {
+     "type": "string",
+     "enum": [
+      "each",
+      "lb",
+      "kg",
+      "oz",
+      "gallon",
+      "liter",
+      "pack",
+      "box"
+     ],
+     "description": "Unit of measure"
+    },
+    "category": {
+     "type": "string",
+     "description": "Optional grocery category (e.g., produce, dairy)"
+    },
+    "notes": {
+     "type": "string",
+     "description": "Optional notes like brand or preference"
+    }
+   },
+   "required": [
+    "item_name",
+    "quantity"
+   ]
+  },
+  "domain": "grocery shopping list, cart and checkout"
+ },
+ {
+  "name": "search_grocery_products",
+  "description": "Search the store catalog for products matching a query.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Search term"
+    },
+    "category": {
+     "type": "string",
+     "description": "Filter by category"
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum results to return"
+    },
+    "in_stock_only": {
+     "type": "boolean",
+     "description": "Only show in-stock items"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "grocery shopping list, cart and checkout"
+ },
+ {
+  "name": "add_product_to_cart",
+  "description": "Add a specific product to the cart without checking out.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "product_id": {
+     "type": "string",
+     "description": "Store product identifier"
+    },
+    "quantity": {
+     "type": "integer",
+     "description": "Number of units"
+    },
+    "substitute_allowed": {
+     "type": "boolean",
+     "description": "Allow substitution if unavailable"
+    },
+    "preferred_brand": {
+     "type": "string",
+     "description": "Preferred brand if any"
+    }
+   },
+   "required": [
+    "product_id",
+    "quantity"
+   ]
+  },
+  "domain": "grocery shopping list, cart and checkout"
+ },
+ {
+  "name": "place_grocery_order",
+  "description": "Place and pay for the current cart as a delivery or pickup order.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "fulfillment": {
+     "type": "string",
+     "enum": [
+      "delivery",
+      "pickup"
+     ],
+     "description": "How to receive the order"
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method identifier"
+    },
+    "delivery_address": {
+     "type": "string",
+     "description": "Address for delivery"
+    },
+    "slot_datetime": {
+     "type": "string",
+     "description": "Requested time in YYYY-MM-DDTHH:MM"
+    },
+    "tip_amount": {
+     "type": "number",
+     "description": "Tip amount in dollars"
+    },
+    "leave_at_door": {
+     "type": "boolean",
+     "description": "Contactless drop-off"
+    }
+   },
+   "required": [
+    "fulfillment",
+    "payment_method_id",
+    "slot_datetime"
+   ]
+  },
+  "domain": "grocery shopping list, cart and checkout"
+ },
+ {
+  "name": "share_shopping_list",
+  "description": "Share the shopping list with another person via a channel.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "recipient_contact": {
+     "type": "string",
+     "description": "Phone number or email of recipient"
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "sms",
+      "email",
+      "app_link"
+     ],
+     "description": "Sharing channel"
+    },
+    "include_prices": {
+     "type": "boolean",
+     "description": "Include estimated prices"
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional accompanying message"
+    }
+   },
+   "required": [
+    "recipient_contact",
+    "channel"
+   ]
+  },
+  "domain": "grocery shopping list, cart and checkout"
+ },
+ {
+  "name": "initiate_order_return",
+  "description": "Start a return for items in a delivered order and generate a prepaid return label.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "order_id": {
+     "type": "string",
+     "description": "Order identifier"
+    },
+    "line_item_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Items to return"
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "wrong_size",
+      "damaged",
+      "not_as_described",
+      "changed_mind",
+      "late_delivery",
+      "other"
+     ]
+    },
+    "refund_method": {
+     "type": "string",
+     "enum": [
+      "original_payment",
+      "store_credit"
+     ]
+    }
+   },
+   "required": [
+    "order_id",
+    "line_item_ids",
+    "reason"
+   ]
+  },
+  "domain": "online shop orders, returns and refunds"
+ },
+ {
+  "name": "submit_refund_request",
+  "description": "Submit a refund claim for an order to the shop for review.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "order_id": {
+     "type": "string"
+    },
+    "amount_requested": {
+     "type": "number",
+     "description": "Refund amount in store currency"
+    },
+    "claim_reason": {
+     "type": "string"
+    },
+    "attach_photo_urls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Optional evidence photos"
+    }
+   },
+   "required": [
+    "order_id",
+    "amount_requested",
+    "claim_reason"
+   ]
+  },
+  "domain": "online shop orders, returns and refunds"
+ },
+ {
+  "name": "purchase_order_again",
+  "description": "Re-buy all items from a past order, charging the saved payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "order_id": {
+     "type": "string",
+     "description": "Past order to duplicate"
+    },
+    "payment_method_id": {
+     "type": "string"
+    },
+    "shipping_address_id": {
+     "type": "string"
+    },
+    "expedite_shipping": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "order_id",
+    "payment_method_id"
+   ]
+  },
+  "domain": "online shop orders, returns and refunds"
+ },
+ {
+  "name": "book_return_pickup",
+  "description": "Schedule a courier pickup to collect a return package from an address.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "return_id": {
+     "type": "string"
+    },
+    "pickup_date": {
+     "type": "string",
+     "description": "YYYY-MM-DD"
+    },
+    "pickup_window_start": {
+     "type": "string",
+     "description": "HH:MM"
+    },
+    "pickup_window_end": {
+     "type": "string",
+     "description": "HH:MM"
+    },
+    "pickup_address_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "return_id",
+    "pickup_date",
+    "pickup_window_start",
+    "pickup_window_end"
+   ]
+  },
+  "domain": "online shop orders, returns and refunds"
+ },
+ {
+  "name": "lookup_order_status",
+  "description": "Check the current status and delivery estimate of an order.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "order_id": {
+     "type": "string"
+    },
+    "include_tracking_events": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "order_id"
+   ]
+  },
+  "domain": "online shop orders, returns and refunds"
+ },
+ {
+  "name": "upgrade_streaming_plan",
+  "description": "Upgrade the user's streaming subscription to a higher tier, charging the new price immediately.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "current_plan_id": {
+     "type": "string",
+     "description": "Identifier of the user's current subscription plan."
+    },
+    "target_plan_id": {
+     "type": "string",
+     "description": "Identifier of the plan to upgrade to."
+    },
+    "billing_cycle": {
+     "type": "string",
+     "enum": [
+      "monthly",
+      "annual"
+     ],
+     "description": "Billing cycle for the upgraded plan."
+    },
+    "apply_immediately": {
+     "type": "boolean",
+     "description": "Whether the upgrade takes effect now or at next renewal."
+    },
+    "promo_code": {
+     "type": "string",
+     "description": "Optional promotional code to apply."
+    }
+   },
+   "required": [
+    "current_plan_id",
+    "target_plan_id",
+    "billing_cycle"
+   ]
+  },
+  "domain": "streaming / app subscriptions (upgrade, cancel, pause)"
+ },
+ {
+  "name": "cancel_app_subscription",
+  "description": "Cancel an app subscription, ending access and stopping future charges.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "subscription_id": {
+     "type": "string",
+     "description": "Identifier of the subscription to cancel."
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "too_expensive",
+      "not_using",
+      "switching_service",
+      "technical_issues",
+      "other"
+     ],
+     "description": "Reason for cancellation."
+    },
+    "effective_date": {
+     "type": "string",
+     "description": "Date to end the subscription in YYYY-MM-DD format."
+    },
+    "confirm_refund_forfeit": {
+     "type": "boolean",
+     "description": "Acknowledge that unused prepaid time is forfeited."
+    }
+   },
+   "required": [
+    "subscription_id",
+    "effective_date"
+   ]
+  },
+  "domain": "streaming / app subscriptions (upgrade, cancel, pause)"
+ },
+ {
+  "name": "pause_streaming_subscription",
+  "description": "Pause a streaming subscription for a chosen period without cancelling it.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "subscription_id": {
+     "type": "string",
+     "description": "Identifier of the subscription to pause."
+    },
+    "pause_start_date": {
+     "type": "string",
+     "description": "Start date of the pause in YYYY-MM-DD format."
+    },
+    "pause_end_date": {
+     "type": "string",
+     "description": "End date of the pause in YYYY-MM-DD format."
+    },
+    "retain_downloads": {
+     "type": "boolean",
+     "description": "Whether to keep downloaded content available during pause."
+    }
+   },
+   "required": [
+    "subscription_id",
+    "pause_start_date",
+    "pause_end_date"
+   ]
+  },
+  "domain": "streaming / app subscriptions (upgrade, cancel, pause)"
+ },
+ {
+  "name": "list_subscription_plans",
+  "description": "List available streaming and app subscription plans with prices and features.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "service_id": {
+     "type": "string",
+     "description": "Identifier of the streaming service to list plans for."
+    },
+    "include_promotions": {
+     "type": "boolean",
+     "description": "Whether to include current promotional pricing."
+    },
+    "billing_cycle": {
+     "type": "string",
+     "enum": [
+      "monthly",
+      "annual",
+      "all"
+     ],
+     "description": "Filter plans by billing cycle."
+    }
+   },
+   "required": [
+    "service_id"
+   ]
+  },
+  "domain": "streaming / app subscriptions (upgrade, cancel, pause)"
+ },
+ {
+  "name": "check_subscription_status",
+  "description": "Check the status, renewal date, and current price of an active subscription.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "subscription_id": {
+     "type": "string",
+     "description": "Identifier of the subscription to check."
+    },
+    "include_payment_history": {
+     "type": "boolean",
+     "description": "Whether to include recent payment history."
+    },
+    "include_usage_summary": {
+     "type": "boolean",
+     "description": "Whether to include streaming usage summary."
+    }
+   },
+   "required": [
+    "subscription_id"
+   ]
+  },
+  "domain": "streaming / app subscriptions (upgrade, cancel, pause)"
+ },
+ {
+  "name": "reserve_ebike",
+  "description": "Reserve an e-bike or scooter at a nearby station, holding it for a short period.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_id": {
+     "type": "string",
+     "description": "Identifier of the e-bike or scooter to reserve."
+    },
+    "station_id": {
+     "type": "string",
+     "description": "Station or dock where the vehicle is parked."
+    },
+    "hold_minutes": {
+     "type": "integer",
+     "description": "Minutes to hold the reservation.",
+     "minimum": 5,
+     "maximum": 60
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method to charge the hold fee."
+    }
+   },
+   "required": [
+    "vehicle_id",
+    "station_id"
+   ]
+  },
+  "domain": "car sharing and e-bike / scooter rental"
+ },
+ {
+  "name": "find_nearby_vehicles",
+  "description": "Search for available e-bikes and scooters near a location with filters.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "latitude": {
+     "type": "number",
+     "description": "Latitude of search center."
+    },
+    "longitude": {
+     "type": "number",
+     "description": "Longitude of search center."
+    },
+    "radius_m": {
+     "type": "integer",
+     "description": "Search radius in meters.",
+     "minimum": 50,
+     "maximum": 5000
+    },
+    "vehicle_type": {
+     "type": "string",
+     "enum": [
+      "ebike",
+      "scooter",
+      "any"
+     ],
+     "description": "Type of vehicle to find."
+    },
+    "min_battery_pct": {
+     "type": "integer",
+     "description": "Minimum battery percentage.",
+     "minimum": 0,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "latitude",
+    "longitude"
+   ]
+  },
+  "domain": "car sharing and e-bike / scooter rental"
+ },
+ {
+  "name": "unlock_shared_vehicle",
+  "description": "Unlock a reserved or on-demand shared e-bike/scooter to begin a trip.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_id": {
+     "type": "string",
+     "description": "Identifier of the vehicle to unlock."
+    },
+    "reservation_id": {
+     "type": "string",
+     "description": "Reservation to consume, if any."
+    },
+    "unlock_method": {
+     "type": "string",
+     "enum": [
+      "app",
+      "bluetooth",
+      "qr_code"
+     ],
+     "description": "How to trigger the unlock."
+    }
+   },
+   "required": [
+    "vehicle_id"
+   ]
+  },
+  "domain": "car sharing and e-bike / scooter rental"
+ },
+ {
+  "name": "estimate_trip_cost",
+  "description": "Estimate the cost and duration of a planned shared-vehicle trip.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_type": {
+     "type": "string",
+     "enum": [
+      "ebike",
+      "scooter"
+     ],
+     "description": "Vehicle type for the estimate."
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "Expected trip duration in minutes.",
+     "minimum": 1,
+     "maximum": 240
+    },
+    "distance_km": {
+     "type": "number",
+     "description": "Expected trip distance in kilometers.",
+     "minimum": 0
+    },
+    "membership_tier": {
+     "type": "string",
+     "enum": [
+      "pay_as_you_go",
+      "monthly",
+      "annual"
+     ],
+     "description": "Pricing tier to apply."
+    }
+   },
+   "required": [
+    "vehicle_type",
+    "duration_minutes"
+   ]
+  },
+  "domain": "car sharing and e-bike / scooter rental"
+ },
+ {
+  "name": "end_trip_and_charge",
+  "description": "End the active rental trip, lock the vehicle, and charge the final amount.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "trip_id": {
+     "type": "string",
+     "description": "Active trip to end."
+    },
+    "end_station_id": {
+     "type": "string",
+     "description": "Station where the vehicle is returned."
+    },
+    "parking_photo_url": {
+     "type": "string",
+     "description": "Optional photo proving correct parking."
+    },
+    "report_issue": {
+     "type": "boolean",
+     "description": "Flag the vehicle as damaged or faulty."
+    }
+   },
+   "required": [
+    "trip_id",
+    "end_station_id"
+   ]
+  },
+  "domain": "car sharing and e-bike / scooter rental"
+ },
+ {
+  "name": "start_charging_session",
+  "description": "Initiate an EV charging session at a selected station and connector, reserving the charger for the user.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "station_id": {
+     "type": "string",
+     "description": "Identifier of the charging station"
+    },
+    "connector_id": {
+     "type": "string",
+     "description": "Identifier of the specific connector/plug"
+    },
+    "target_soc_percent": {
+     "type": "integer",
+     "description": "Desired state of charge percentage at which to stop"
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Payment method to charge the session to"
+    }
+   },
+   "required": [
+    "station_id",
+    "connector_id",
+    "payment_method_id"
+   ]
+  },
+  "domain": "EV charging sessions and street parking payment"
+ },
+ {
+  "name": "pay_parking_session",
+  "description": "Pay for an active or recently ended street parking session using a stored payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "parking_zone_id": {
+     "type": "string",
+     "description": "Identifier of the street parking zone"
+    },
+    "license_plate": {
+     "type": "string",
+     "description": "Vehicle license plate for the session"
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "Number of minutes to pay for"
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Payment method to charge"
+    },
+    "start_time": {
+     "type": "string",
+     "description": "Session start time in HH:MM format"
+    }
+   },
+   "required": [
+    "parking_zone_id",
+    "license_plate",
+    "duration_minutes",
+    "payment_method_id"
+   ]
+  },
+  "domain": "EV charging sessions and street parking payment"
+ },
+ {
+  "name": "share_charging_session_with_contacts",
+  "description": "Share live charging session status and location with selected contacts.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "session_id": {
+     "type": "string",
+     "description": "Charging session identifier"
+    },
+    "contact_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Contacts to share with"
+    },
+    "include_location": {
+     "type": "boolean",
+     "description": "Whether to include the station location"
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional note to accompany the share"
+    }
+   },
+   "required": [
+    "session_id",
+    "contact_ids"
+   ]
+  },
+  "domain": "EV charging sessions and street parking payment"
+ },
+ {
+  "name": "find_nearby_charging_stations",
+  "description": "Search for available EV charging stations near a location, filtered by connector type and power.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "latitude": {
+     "type": "number",
+     "description": "Latitude of search center"
+    },
+    "longitude": {
+     "type": "number",
+     "description": "Longitude of search center"
+    },
+    "radius_km": {
+     "type": "number",
+     "description": "Search radius in kilometers"
+    },
+    "connector_type": {
+     "type": "string",
+     "enum": [
+      "ccs",
+      "chademo",
+      "type2",
+      "tesla"
+     ],
+     "description": "Plug standard"
+    },
+    "min_power_kw": {
+     "type": "number",
+     "description": "Minimum charging power in kW"
+    }
+   },
+   "required": [
+    "latitude",
+    "longitude"
+   ]
+  },
+  "domain": "EV charging sessions and street parking payment"
+ },
+ {
+  "name": "check_parking_zone_availability",
+  "description": "Check current availability, hourly rate, and time limits for a street parking zone.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "parking_zone_id": {
+     "type": "string",
+     "description": "Identifier of the street parking zone"
+    },
+    "check_time": {
+     "type": "string",
+     "description": "Time to check availability, HH:MM format"
+    },
+    "check_date": {
+     "type": "string",
+     "description": "Date to check, YYYY-MM-DD format"
+    }
+   },
+   "required": [
+    "parking_zone_id"
+   ]
+  },
+  "domain": "EV charging sessions and street parking payment"
+ },
+ {
+  "name": "propose_meeting_slots",
+  "description": "Draft candidate meeting times for attendees to review without sending invites.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "Subject of the proposed meeting"
+    },
+    "attendee_emails": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Emails of intended attendees"
+    },
+    "date_range_start": {
+     "type": "string",
+     "description": "Earliest date to consider (YYYY-MM-DD)"
+    },
+    "date_range_end": {
+     "type": "string",
+     "description": "Latest date to consider (YYYY-MM-DD)"
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "Meeting length in minutes"
+    },
+    "max_slots": {
+     "type": "integer",
+     "description": "Maximum number of candidate slots to return"
+    }
+   },
+   "required": [
+    "topic",
+    "attendee_emails",
+    "date_range_start",
+    "date_range_end",
+    "duration_minutes"
+   ]
+  },
+  "domain": "work calendar invites and team events with attendees"
+ },
+ {
+  "name": "check_team_availability",
+  "description": "Check free/busy status of team members for a given time window.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "member_emails": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Team member emails to check"
+    },
+    "window_start": {
+     "type": "string",
+     "description": "Start datetime (YYYY-MM-DDTHH:MM)"
+    },
+    "window_end": {
+     "type": "string",
+     "description": "End datetime (YYYY-MM-DDTHH:MM)"
+    },
+    "min_free_minutes": {
+     "type": "integer",
+     "description": "Minimum contiguous free minutes required"
+    }
+   },
+   "required": [
+    "member_emails",
+    "window_start",
+    "window_end"
+   ]
+  },
+  "domain": "work calendar invites and team events with attendees"
+ },
+ {
+  "name": "send_calendar_invite",
+  "description": "Send a calendar invite to attendees, notifying them of the event.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "Event title"
+    },
+    "start_datetime": {
+     "type": "string",
+     "description": "Event start (YYYY-MM-DDTHH:MM)"
+    },
+    "end_datetime": {
+     "type": "string",
+     "description": "Event end (YYYY-MM-DDTHH:MM)"
+    },
+    "attendee_emails": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Invitee emails"
+    },
+    "location": {
+     "type": "string",
+     "description": "Meeting location or link"
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional note to attendees"
+    }
+   },
+   "required": [
+    "title",
+    "start_datetime",
+    "end_datetime",
+    "attendee_emails"
+   ]
+  },
+  "domain": "work calendar invites and team events with attendees"
+ },
+ {
+  "name": "book_meeting_room",
+  "description": "Reserve a conference room for a meeting, incurring any booking charges.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "room_id": {
+     "type": "string",
+     "description": "Identifier of the room to book"
+    },
+    "start_datetime": {
+     "type": "string",
+     "description": "Booking start (YYYY-MM-DDTHH:MM)"
+    },
+    "end_datetime": {
+     "type": "string",
+     "description": "Booking end (YYYY-MM-DDTHH:MM)"
+    },
+    "attendee_count": {
+     "type": "integer",
+     "description": "Expected number of attendees"
+    },
+    "require_av": {
+     "type": "boolean",
+     "description": "Whether audiovisual equipment is needed"
+    }
+   },
+   "required": [
+    "room_id",
+    "start_datetime",
+    "end_datetime",
+    "attendee_count"
+   ]
+  },
+  "domain": "work calendar invites and team events with attendees"
+ },
+ {
+  "name": "revoke_event_invites",
+  "description": "Cancel an event and revoke invites, notifying all attendees.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "event_id": {
+     "type": "string",
+     "description": "Identifier of the event to revoke"
+    },
+    "notify_attendees": {
+     "type": "boolean",
+     "description": "Whether to send cancellation notices"
+    },
+    "cancellation_reason": {
+     "type": "string",
+     "description": "Reason shared with attendees"
+    },
+    "release_room": {
+     "type": "boolean",
+     "description": "Also release any booked room"
+    }
+   },
+   "required": [
+    "event_id",
+    "notify_attendees"
+   ]
+  },
+  "domain": "work calendar invites and team events with attendees"
+ },
+ {
+  "name": "forward_email_to_recipients",
+  "description": "Forward an email from a folder to one or more recipients, optionally with a note.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "Source email folder, e.g. Inbox, Sent, Archive.",
+     "enum": [
+      "Inbox",
+      "Sent",
+      "Drafts",
+      "Archive",
+      "Trash",
+      "Spam"
+     ]
+    },
+    "message_id": {
+     "type": "string",
+     "description": "Identifier of the email to forward."
+    },
+    "recipients": {
+     "type": "array",
+     "description": "Email addresses to forward the message to.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "note": {
+     "type": "string",
+     "description": "Optional message to prepend to the forwarded email."
+    },
+    "include_attachments": {
+     "type": "boolean",
+     "description": "Whether to include the original attachments."
+    }
+   },
+   "required": [
+    "folder",
+    "message_id",
+    "recipients"
+   ]
+  },
+  "domain": "email folders: forward, reply-all, delete, archive, unsubscribe"
+ },
+ {
+  "name": "reply_all_to_email",
+  "description": "Send a reply-all response to every recipient of an email.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "Folder containing the email being replied to.",
+     "enum": [
+      "Inbox",
+      "Sent",
+      "Drafts",
+      "Archive",
+      "Trash",
+      "Spam"
+     ]
+    },
+    "message_id": {
+     "type": "string",
+     "description": "Identifier of the email to reply to."
+    },
+    "body": {
+     "type": "string",
+     "description": "Text body of the reply."
+    },
+    "include_original": {
+     "type": "boolean",
+     "description": "Whether to quote the original message in the reply."
+    }
+   },
+   "required": [
+    "folder",
+    "message_id",
+    "body"
+   ]
+  },
+  "domain": "email folders: forward, reply-all, delete, archive, unsubscribe"
+ },
+ {
+  "name": "delete_email_permanently",
+  "description": "Permanently delete an email from a folder, bypassing Trash.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "Folder containing the email to delete.",
+     "enum": [
+      "Inbox",
+      "Sent",
+      "Drafts",
+      "Archive",
+      "Trash",
+      "Spam"
+     ]
+    },
+    "message_id": {
+     "type": "string",
+     "description": "Identifier of the email to delete permanently."
+    }
+   },
+   "required": [
+    "folder",
+    "message_id"
+   ]
+  },
+  "domain": "email folders: forward, reply-all, delete, archive, unsubscribe"
+ },
+ {
+  "name": "archive_email_message",
+  "description": "Move an email from a folder into the Archive folder.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "Folder containing the email to archive.",
+     "enum": [
+      "Inbox",
+      "Sent",
+      "Drafts",
+      "Trash",
+      "Spam"
+     ]
+    },
+    "message_id": {
+     "type": "string",
+     "description": "Identifier of the email to archive."
+    }
+   },
+   "required": [
+    "folder",
+    "message_id"
+   ]
+  },
+  "domain": "email folders: forward, reply-all, delete, archive, unsubscribe"
+ },
+ {
+  "name": "unsubscribe_from_sender",
+  "description": "Unsubscribe the account from a sender using the email's unsubscribe link.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "Folder containing the email from the sender.",
+     "enum": [
+      "Inbox",
+      "Sent",
+      "Drafts",
+      "Archive",
+      "Trash",
+      "Spam"
+     ]
+    },
+    "message_id": {
+     "type": "string",
+     "description": "Identifier of an email from the sender to unsubscribe from."
+    },
+    "confirm": {
+     "type": "boolean",
+     "description": "Confirmation to proceed with unsubscribing."
+    }
+   },
+   "required": [
+    "folder",
+    "message_id",
+    "confirm"
+   ]
+  },
+  "domain": "email folders: forward, reply-all, delete, archive, unsubscribe"
+ },
+ {
+  "name": "broadcast_group_sms",
+  "description": "Send an SMS message to every member of a family group chat.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "Identifier of the family group chat."
+    },
+    "message_body": {
+     "type": "string",
+     "description": "Text content to send to the group."
+    },
+    "schedule_at": {
+     "type": "string",
+     "description": "Optional datetime to schedule the broadcast (YYYY-MM-DDTHH:MM)."
+    },
+    "include_attachments": {
+     "type": "boolean",
+     "description": "Whether to attach previously shared media."
+    }
+   },
+   "required": [
+    "group_id",
+    "message_body"
+   ]
+  },
+  "domain": "group SMS / family group chat"
+ },
+ {
+  "name": "list_family_group_threads",
+  "description": "List family group chats with recent activity and member counts.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum number of threads to return."
+    },
+    "sort_by": {
+     "type": "string",
+     "enum": [
+      "recent",
+      "name",
+      "unread"
+     ],
+     "description": "Ordering of returned threads."
+    },
+    "unread_only": {
+     "type": "boolean",
+     "description": "Return only threads with unread messages."
+    }
+   },
+   "required": []
+  },
+  "domain": "group SMS / family group chat"
+ },
+ {
+  "name": "invite_member_to_family_group",
+  "description": "Invite a new contact to join a family group chat.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "Identifier of the family group chat."
+    },
+    "phone_number": {
+     "type": "string",
+     "description": "Phone number of the person to invite."
+    },
+    "display_name": {
+     "type": "string",
+     "description": "Name to show for the invitee."
+    },
+    "welcome_message": {
+     "type": "string",
+     "description": "Optional greeting included with the invite."
+    }
+   },
+   "required": [
+    "group_id",
+    "phone_number"
+   ]
+  },
+  "domain": "group SMS / family group chat"
+ },
+ {
+  "name": "draft_group_sms",
+  "description": "Compose a draft SMS for a family group without sending it.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "Identifier of the family group chat."
+    },
+    "message_body": {
+     "type": "string",
+     "description": "Draft text content."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "casual",
+      "formal",
+      "urgent",
+      "apologetic"
+     ],
+     "description": "Suggested tone for the draft."
+    }
+   },
+   "required": [
+    "group_id",
+    "message_body"
+   ]
+  },
+  "domain": "group SMS / family group chat"
+ },
+ {
+  "name": "remove_member_from_family_group",
+  "description": "Remove a member from a family group chat.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "Identifier of the family group chat."
+    },
+    "member_id": {
+     "type": "string",
+     "description": "Identifier of the member to remove."
+    },
+    "notify_member": {
+     "type": "boolean",
+     "description": "Whether to notify the removed member."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Optional reason recorded in group audit log."
+    }
+   },
+   "required": [
+    "group_id",
+    "member_id"
+   ]
+  },
+  "domain": "group SMS / family group chat"
+ },
+ {
+  "name": "publish_story_to_followers",
+  "description": "Publish a new story visible to the user's followers.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "media_url": {
+     "type": "string",
+     "description": "URL of the media to post."
+    },
+    "caption": {
+     "type": "string",
+     "description": "Optional caption text."
+    },
+    "visibility": {
+     "type": "string",
+     "enum": [
+      "followers",
+      "close_friends",
+      "public"
+     ],
+     "description": "Audience for the story."
+    },
+    "expires_in_hours": {
+     "type": "integer",
+     "description": "Hours until the story expires.",
+     "minimum": 1,
+     "maximum": 48
+    },
+    "allow_sharing": {
+     "type": "boolean",
+     "description": "Whether followers may reshare the story."
+    }
+   },
+   "required": [
+    "media_url",
+    "visibility"
+   ]
+  },
+  "domain": "social media posts, stories and direct messages"
+ },
+ {
+  "name": "send_direct_message",
+  "description": "Send a direct message to a recipient in the app.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "recipient_handle": {
+     "type": "string",
+     "description": "Username of the recipient."
+    },
+    "message_text": {
+     "type": "string",
+     "description": "Body of the direct message."
+    },
+    "attachment_url": {
+     "type": "string",
+     "description": "Optional media attachment URL."
+    },
+    "disappearing": {
+     "type": "boolean",
+     "description": "Send as a disappearing message."
+    }
+   },
+   "required": [
+    "recipient_handle",
+    "message_text"
+   ]
+  },
+  "domain": "social media posts, stories and direct messages"
+ },
+ {
+  "name": "boost_post_with_budget",
+  "description": "Promote an existing post by spending ad budget.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "post_id": {
+     "type": "string",
+     "description": "Identifier of the post to boost."
+    },
+    "budget_amount": {
+     "type": "number",
+     "description": "Amount to spend on the boost."
+    },
+    "currency": {
+     "type": "string",
+     "description": "Currency code, e.g. USD."
+    },
+    "duration_days": {
+     "type": "integer",
+     "description": "Number of days to run the boost.",
+     "minimum": 1,
+     "maximum": 30
+    },
+    "audience": {
+     "type": "string",
+     "enum": [
+      "followers",
+      "similar_users",
+      "broad"
+     ],
+     "description": "Target audience."
+    }
+   },
+   "required": [
+    "post_id",
+    "budget_amount",
+    "currency",
+    "duration_days"
+   ]
+  },
+  "domain": "social media posts, stories and direct messages"
+ },
+ {
+  "name": "delete_story_highlight",
+  "description": "Delete a story highlight and its archived stories.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "highlight_id": {
+     "type": "string",
+     "description": "Identifier of the highlight to delete."
+    },
+    "confirm": {
+     "type": "boolean",
+     "description": "Must be true to confirm deletion."
+    }
+   },
+   "required": [
+    "highlight_id",
+    "confirm"
+   ]
+  },
+  "domain": "social media posts, stories and direct messages"
+ },
+ {
+  "name": "search_post_history",
+  "description": "Search the user's posts and stories by keyword or date.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Keyword or phrase to search for."
+    },
+    "content_type": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "both"
+     ],
+     "description": "Type of content to search."
+    },
+    "from_date": {
+     "type": "string",
+     "description": "Start date YYYY-MM-DD."
+    },
+    "to_date": {
+     "type": "string",
+     "description": "End date YYYY-MM-DD."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum results to return.",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "social media posts, stories and direct messages"
+ },
+ {
+  "name": "create_share_link",
+  "description": "Generate a public or restricted share link for a file or folder in the cloud drive.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "item_id": {
+     "type": "string",
+     "description": "ID of the file or folder to share."
+    },
+    "access_level": {
+     "type": "string",
+     "enum": [
+      "view",
+      "comment",
+      "edit"
+     ],
+     "description": "Permission level granted by the link."
+    },
+    "expires_on": {
+     "type": "string",
+     "description": "Expiration date in YYYY-MM-DD format."
+    },
+    "password_protected": {
+     "type": "boolean",
+     "description": "Whether the link requires a password."
+    }
+   },
+   "required": [
+    "item_id",
+    "access_level"
+   ]
+  },
+  "domain": "cloud drive: share links, permissions, delete folders"
+ },
+ {
+  "name": "update_folder_permissions",
+  "description": "Change access permissions for a collaborator on a cloud drive folder.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder_id": {
+     "type": "string",
+     "description": "ID of the folder whose permissions are being updated."
+    },
+    "collaborator_email": {
+     "type": "string",
+     "description": "Email address of the collaborator."
+    },
+    "permission_role": {
+     "type": "string",
+     "enum": [
+      "viewer",
+      "commenter",
+      "editor",
+      "owner"
+     ],
+     "description": "New permission role for the collaborator."
+    },
+    "notify_collaborator": {
+     "type": "boolean",
+     "description": "Whether to send an email notification about the change."
+    }
+   },
+   "required": [
+    "folder_id",
+    "collaborator_email",
+    "permission_role"
+   ]
+  },
+  "domain": "cloud drive: share links, permissions, delete folders"
+ },
+ {
+  "name": "delete_folder_recursively",
+  "description": "Permanently delete a folder and all of its contents from the cloud drive.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder_id": {
+     "type": "string",
+     "description": "ID of the folder to delete."
+    },
+    "confirm_name": {
+     "type": "string",
+     "description": "Exact folder name to confirm the destructive action."
+    },
+    "skip_trash": {
+     "type": "boolean",
+     "description": "If true, bypass the trash and delete permanently."
+    }
+   },
+   "required": [
+    "folder_id",
+    "confirm_name"
+   ]
+  },
+  "domain": "cloud drive: share links, permissions, delete folders"
+ },
+ {
+  "name": "list_folder_contents",
+  "description": "List files and subfolders inside a cloud drive folder with basic metadata.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "folder_id": {
+     "type": "string",
+     "description": "ID of the folder to list."
+    },
+    "sort_by": {
+     "type": "string",
+     "enum": [
+      "name",
+      "modified_date",
+      "size"
+     ],
+     "description": "Field to sort results by."
+    },
+    "include_shared": {
+     "type": "boolean",
+     "description": "Whether to include items shared with the user."
+    }
+   },
+   "required": [
+    "folder_id"
+   ]
+  },
+  "domain": "cloud drive: share links, permissions, delete folders"
+ },
+ {
+  "name": "check_storage_quota",
+  "description": "Check the user's current cloud drive storage usage and remaining quota.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "include_breakdown": {
+     "type": "boolean",
+     "description": "Whether to include usage breakdown by file type."
+    },
+    "account_id": {
+     "type": "string",
+     "description": "Optional account identifier; defaults to the active account."
+    }
+   },
+   "required": []
+  },
+  "domain": "cloud drive: share links, permissions, delete folders"
+ },
+ {
+  "name": "purge_address_book_contact",
+  "description": "Permanently delete a contact and all its details from the address book.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "contact_id": {
+     "type": "string",
+     "description": "Unique ID of the contact to delete."
+    },
+    "confirm_name": {
+     "type": "string",
+     "description": "Contact's display name to confirm deletion."
+    },
+    "delete_linked_accounts": {
+     "type": "boolean",
+     "description": "Also remove the contact from linked synced accounts."
+    }
+   },
+   "required": [
+    "contact_id",
+    "confirm_name"
+   ]
+  },
+  "domain": "address book: delete or merge contacts, share a contact card"
+ },
+ {
+  "name": "merge_address_book_contacts",
+  "description": "Merge two duplicate contacts into one, keeping the primary record.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "primary_contact_id": {
+     "type": "string",
+     "description": "Contact ID to keep as the merged record."
+    },
+    "duplicate_contact_id": {
+     "type": "string",
+     "description": "Contact ID to merge into the primary and remove."
+    },
+    "field_preference": {
+     "type": "string",
+     "enum": [
+      "primary_wins",
+      "duplicate_wins",
+      "newest_wins"
+     ],
+     "description": "How to resolve conflicting field values."
+    }
+   },
+   "required": [
+    "primary_contact_id",
+    "duplicate_contact_id"
+   ]
+  },
+  "domain": "address book: delete or merge contacts, share a contact card"
+ },
+ {
+  "name": "share_contact_card",
+  "description": "Send a contact card (vCard) to another person via a chosen channel.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "contact_id": {
+     "type": "string",
+     "description": "ID of the contact whose card will be shared."
+    },
+    "recipient": {
+     "type": "string",
+     "description": "Phone number or email of the recipient."
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "sms",
+      "email",
+      "chat_app",
+      "airdrop"
+     ],
+     "description": "Delivery channel for the contact card."
+    },
+    "include_photo": {
+     "type": "boolean",
+     "description": "Include the contact photo in the vCard."
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional note to accompany the card."
+    }
+   },
+   "required": [
+    "contact_id",
+    "recipient",
+    "channel"
+   ]
+  },
+  "domain": "address book: delete or merge contacts, share a contact card"
+ },
+ {
+  "name": "find_address_book_entries",
+  "description": "Search the address book by name, phone, email, or company.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Free-text search term."
+    },
+    "search_field": {
+     "type": "string",
+     "enum": [
+      "any",
+      "name",
+      "phone",
+      "email",
+      "company"
+     ],
+     "description": "Field to restrict the search to."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum number of results to return."
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "address book: delete or merge contacts, share a contact card"
+ },
+ {
+  "name": "preview_contact_merge",
+  "description": "Preview how two contacts would look after merging, without applying changes.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "primary_contact_id": {
+     "type": "string",
+     "description": "Contact ID that would be kept."
+    },
+    "duplicate_contact_id": {
+     "type": "string",
+     "description": "Contact ID that would be merged in."
+    },
+    "field_preference": {
+     "type": "string",
+     "enum": [
+      "primary_wins",
+      "duplicate_wins",
+      "newest_wins"
+     ],
+     "description": "Conflict resolution strategy to simulate."
+    }
+   },
+   "required": [
+    "primary_contact_id",
+    "duplicate_contact_id"
+   ]
+  },
+  "domain": "address book: delete or merge contacts, share a contact card"
+ },
+ {
+  "name": "purge_photo_from_library",
+  "description": "Permanently deletes one or more photos from the user's photo library.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "photo_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "IDs of the photos to delete permanently."
+    },
+    "confirm_permanent": {
+     "type": "boolean",
+     "description": "Must be true to confirm irreversible deletion."
+    }
+   },
+   "required": [
+    "photo_ids",
+    "confirm_permanent"
+   ]
+  },
+  "domain": "photo library: delete, hide, post to shared family album"
+ },
+ {
+  "name": "suppress_photo_from_library",
+  "description": "Hides selected photos from the main library view without deleting them.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "photo_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "IDs of the photos to hide."
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "duplicate",
+      "low_quality",
+      "private",
+      "other"
+     ],
+     "description": "Why the photos are being hidden."
+    }
+   },
+   "required": [
+    "photo_ids"
+   ]
+  },
+  "domain": "photo library: delete, hide, post to shared family album"
+ },
+ {
+  "name": "publish_photos_to_family_album",
+  "description": "Posts selected photos to a shared family album visible to other members.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "album_id": {
+     "type": "string",
+     "description": "ID of the shared family album to post into."
+    },
+    "photo_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "IDs of the photos to share."
+    },
+    "caption": {
+     "type": "string",
+     "description": "Optional caption to accompany the shared photos."
+    },
+    "notify_members": {
+     "type": "boolean",
+     "description": "Whether to notify album members about the new photos."
+    }
+   },
+   "required": [
+    "album_id",
+    "photo_ids"
+   ]
+  },
+  "domain": "photo library: delete, hide, post to shared family album"
+ },
+ {
+  "name": "scan_photo_library_for_duplicates",
+  "description": "Scans the photo library and reports suspected duplicate or similar photos.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "similarity_threshold": {
+     "type": "number",
+     "description": "Similarity threshold between 0 and 1 for flagging duplicates."
+    },
+    "date_from": {
+     "type": "string",
+     "description": "Only scan photos on or after this date (YYYY-MM-DD)."
+    },
+    "date_to": {
+     "type": "string",
+     "description": "Only scan photos on or before this date (YYYY-MM-DD)."
+    },
+    "include_videos": {
+     "type": "boolean",
+     "description": "Whether to include videos in the duplicate scan."
+    }
+   },
+   "required": []
+  },
+  "domain": "photo library: delete, hide, post to shared family album"
+ },
+ {
+  "name": "list_family_album_contributions",
+  "description": "Lists recent photo contributions and activity in shared family albums.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "album_id": {
+     "type": "string",
+     "description": "ID of the family album to inspect."
+    },
+    "contributor": {
+     "type": "string",
+     "description": "Filter contributions by a specific family member name."
+    },
+    "since": {
+     "type": "string",
+     "description": "Only return contributions on or after this date (YYYY-MM-DD)."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum number of contributions to return."
+    }
+   },
+   "required": [
+    "album_id"
+   ]
+  },
+  "domain": "photo library: delete, hide, post to shared family album"
+ },
+ {
+  "name": "open_garage_door",
+  "description": "Open the specified garage door, optionally auto-closing after a delay.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "door_id": {
+     "type": "string",
+     "description": "Identifier of the garage door to open."
+    },
+    "auto_close_after_seconds": {
+     "type": "integer",
+     "description": "Seconds after which the door closes automatically; omit to leave open."
+    }
+   },
+   "required": [
+    "door_id"
+   ]
+  },
+  "domain": "home security: garage door, alarm system arm/disarm, door cameras"
+ },
+ {
+  "name": "disarm_security_system",
+  "description": "Disarm the home alarm system using a PIN, optionally for a single partition.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "pin": {
+     "type": "string",
+     "description": "User PIN authorizing the disarm."
+    },
+    "partition": {
+     "type": "string",
+     "description": "Alarm partition to disarm; default is the whole system."
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "Minutes before the system rearms automatically."
+    }
+   },
+   "required": [
+    "pin"
+   ]
+  },
+  "domain": "home security: garage door, alarm system arm/disarm, door cameras"
+ },
+ {
+  "name": "unlock_smart_door",
+  "description": "Unlock a smart door lock, optionally granting a one-time guest access code.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "door_id": {
+     "type": "string",
+     "description": "Identifier of the smart door lock."
+    },
+    "guest_code": {
+     "type": "string",
+     "description": "Temporary code to issue to a visitor."
+    },
+    "expires_at": {
+     "type": "string",
+     "description": "Expiry datetime for the guest code, format YYYY-MM-DDTHH:MM."
+    }
+   },
+   "required": [
+    "door_id"
+   ]
+  },
+  "domain": "home security: garage door, alarm system arm/disarm, door cameras"
+ },
+ {
+  "name": "get_security_status",
+  "description": "Report current arm state, open doors, and online status of security devices.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "device_types": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "alarm",
+       "garage_door",
+       "door_lock",
+       "camera",
+       "sensor"
+      ]
+     },
+     "description": "Device categories to include; all if omitted."
+    },
+    "include_battery": {
+     "type": "boolean",
+     "description": "Include battery levels for wireless devices."
+    }
+   },
+   "required": []
+  },
+  "domain": "home security: garage door, alarm system arm/disarm, door cameras"
+ },
+ {
+  "name": "list_door_camera_events",
+  "description": "List recent motion or doorbell events from door cameras within a time window.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "camera_id": {
+     "type": "string",
+     "description": "Door camera to query; all cameras if omitted."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Start date, format YYYY-MM-DD."
+    },
+    "end_date": {
+     "type": "string",
+     "description": "End date, format YYYY-MM-DD."
+    },
+    "event_type": {
+     "type": "string",
+     "enum": [
+      "motion",
+      "doorbell",
+      "package",
+      "person",
+      "all"
+     ],
+     "description": "Filter by event type."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum number of events to return."
+    }
+   },
+   "required": [
+    "start_date",
+    "end_date"
+   ]
+  },
+  "domain": "home security: garage door, alarm system arm/disarm, door cameras"
+ },
+ {
+  "name": "start_oven_preheat",
+  "description": "Start preheating the oven to a target temperature, optionally scheduling a delayed start.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "target_temp_c": {
+     "type": "integer",
+     "description": "Target temperature in Celsius"
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "bake",
+      "convection_bake",
+      "broil",
+      "roast"
+     ],
+     "description": "Heating mode"
+    },
+    "start_at": {
+     "type": "string",
+     "description": "Optional delayed start time HH:MM"
+    },
+    "duration_min": {
+     "type": "integer",
+     "description": "Optional timed cook duration in minutes"
+    }
+   },
+   "required": [
+    "target_temp_c",
+    "mode"
+   ]
+  },
+  "domain": "kitchen and laundry appliances (oven, washer, dishwasher)"
+ },
+ {
+  "name": "check_appliance_cycle_status",
+  "description": "Check the current status and remaining time of a running oven, washer, or dishwasher cycle.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "appliance": {
+     "type": "string",
+     "enum": [
+      "oven",
+      "washer",
+      "dishwasher"
+     ],
+     "description": "Which appliance to query"
+    },
+    "include_faults": {
+     "type": "boolean",
+     "description": "Whether to include fault/error codes"
+    }
+   },
+   "required": [
+    "appliance"
+   ]
+  },
+  "domain": "kitchen and laundry appliances (oven, washer, dishwasher)"
+ },
+ {
+  "name": "queue_washer_load",
+  "description": "Queue a wash cycle on the washer with selected program, temperature, and delay.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "program": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "delicate",
+      "heavy_duty",
+      "quick_wash",
+      "sanitize"
+     ],
+     "description": "Wash program"
+    },
+    "water_temp_c": {
+     "type": "integer",
+     "description": "Wash water temperature in Celsius"
+    },
+    "delay_start": {
+     "type": "string",
+     "description": "Optional delayed start time HH:MM"
+    },
+    "spin_rpm": {
+     "type": "integer",
+     "description": "Spin speed in RPM"
+    },
+    "extra_rinse": {
+     "type": "boolean",
+     "description": "Add an extra rinse"
+    }
+   },
+   "required": [
+    "program",
+    "water_temp_c"
+   ]
+  },
+  "domain": "kitchen and laundry appliances (oven, washer, dishwasher)"
+ },
+ {
+  "name": "estimate_dishwasher_run_cost",
+  "description": "Estimate the energy and water cost of a dishwasher cycle before starting it.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "program": {
+     "type": "string",
+     "enum": [
+      "eco",
+      "normal",
+      "intensive",
+      "quick",
+      "sanitize"
+     ],
+     "description": "Dishwasher program"
+    },
+    "load_size": {
+     "type": "string",
+     "enum": [
+      "half",
+      "full"
+     ],
+     "description": "Approximate load size"
+    },
+    "electricity_rate": {
+     "type": "number",
+     "description": "Optional electricity price per kWh"
+    }
+   },
+   "required": [
+    "program"
+   ]
+  },
+  "domain": "kitchen and laundry appliances (oven, washer, dishwasher)"
+ },
+ {
+  "name": "schedule_appliance_service_visit",
+  "description": "Book a technician service visit for a malfunctioning kitchen or laundry appliance.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "appliance": {
+     "type": "string",
+     "enum": [
+      "oven",
+      "washer",
+      "dishwasher"
+     ],
+     "description": "Appliance needing service"
+    },
+    "issue_summary": {
+     "type": "string",
+     "description": "Brief description of the problem"
+    },
+    "visit_date": {
+     "type": "string",
+     "description": "Preferred visit date YYYY-MM-DD"
+    },
+    "time_window": {
+     "type": "string",
+     "enum": [
+      "morning",
+      "afternoon",
+      "evening"
+     ],
+     "description": "Preferred arrival window"
+    },
+    "contact_phone": {
+     "type": "string",
+     "description": "Phone number for the technician"
+    }
+   },
+   "required": [
+    "appliance",
+    "issue_summary",
+    "visit_date",
+    "time_window"
+   ]
+  },
+  "domain": "kitchen and laundry appliances (oven, washer, dishwasher)"
+ },
+ {
+  "name": "schedule_sprinkler_zone_run",
+  "description": "Schedule a watering run for a specific sprinkler zone at a given date and time, saving the program to the controller.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "zone_id": {
+     "type": "string",
+     "description": "Identifier of the sprinkler zone, e.g. 'front_lawn'."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Date to run the zone, format YYYY-MM-DD."
+    },
+    "start_time": {
+     "type": "string",
+     "description": "Time to start watering, format HH:MM."
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "How long to water, in minutes.",
+     "minimum": 1,
+     "maximum": 240
+    },
+    "repeat_weekly": {
+     "type": "boolean",
+     "description": "Whether to repeat this run every week."
+    }
+   },
+   "required": [
+    "zone_id",
+    "start_date",
+    "start_time",
+    "duration_minutes"
+   ]
+  },
+  "domain": "garden sprinklers, pool pump and outdoor lights"
+ },
+ {
+  "name": "get_sprinkler_zone_status",
+  "description": "Check current status, last run time, and next scheduled run for one or all sprinkler zones.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "zone_id": {
+     "type": "string",
+     "description": "Optional zone identifier; omit to list all zones."
+    },
+    "include_soil_moisture": {
+     "type": "boolean",
+     "description": "Include latest soil moisture reading if available."
+    }
+   },
+   "required": []
+  },
+  "domain": "garden sprinklers, pool pump and outdoor lights"
+ },
+ {
+  "name": "set_pool_pump_schedule",
+  "description": "Program the pool pump's daily run window and speed, applying the schedule to the pump controller.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "start_time": {
+     "type": "string",
+     "description": "Daily start time, format HH:MM."
+    },
+    "end_time": {
+     "type": "string",
+     "description": "Daily stop time, format HH:MM."
+    },
+    "speed": {
+     "type": "string",
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "description": "Pump speed setting."
+    },
+    "days": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat",
+       "sun"
+      ]
+     },
+     "description": "Days of week the schedule applies."
+    }
+   },
+   "required": [
+    "start_time",
+    "end_time",
+    "speed"
+   ]
+  },
+  "domain": "garden sprinklers, pool pump and outdoor lights"
+ },
+ {
+  "name": "estimate_pool_pump_energy_cost",
+  "description": "Estimate energy usage and cost for a proposed pool pump run schedule without changing any settings.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "hours_per_day": {
+     "type": "number",
+     "description": "Planned pump run hours per day.",
+     "minimum": 0,
+     "maximum": 24
+    },
+    "speed": {
+     "type": "string",
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "description": "Pump speed setting."
+    },
+    "electricity_rate": {
+     "type": "number",
+     "description": "Cost per kWh in local currency.",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "hours_per_day",
+    "speed"
+   ]
+  },
+  "domain": "garden sprinklers, pool pump and outdoor lights"
+ },
+ {
+  "name": "set_outdoor_light_scene",
+  "description": "Apply a lighting scene or on/off state to outdoor light groups, changing the physical lights.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group": {
+     "type": "string",
+     "enum": [
+      "patio",
+      "garden_path",
+      "pool_deck",
+      "driveway",
+      "all"
+     ],
+     "description": "Outdoor light group to control."
+    },
+    "scene": {
+     "type": "string",
+     "enum": [
+      "off",
+      "dim",
+      "evening",
+      "party",
+      "security"
+     ],
+     "description": "Scene to apply."
+    },
+    "brightness_percent": {
+     "type": "integer",
+     "description": "Optional brightness override, 0-100.",
+     "minimum": 0,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "group",
+    "scene"
+   ]
+  },
+  "domain": "garden sprinklers, pool pump and outdoor lights"
+ },
+ {
+  "name": "schedule_dental_appointment",
+  "description": "Book a dental appointment with a chosen dentist at an available slot.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "dentist_id": {
+     "type": "string",
+     "description": "Identifier of the dentist to book with."
+    },
+    "appointment_date": {
+     "type": "string",
+     "description": "Date of the appointment in YYYY-MM-DD format."
+    },
+    "appointment_time": {
+     "type": "string",
+     "description": "Start time of the appointment in HH:MM format."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Reason for the visit, e.g., cleaning or toothache."
+    }
+   },
+   "required": [
+    "dentist_id",
+    "appointment_date",
+    "appointment_time"
+   ]
+  },
+  "domain": "doctor / dentist appointment booking"
+ },
+ {
+  "name": "pay_medical_copay",
+  "description": "Pay the copay for a booked doctor or dentist visit using a saved payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "appointment_id": {
+     "type": "string",
+     "description": "Identifier of the appointment whose copay is being paid."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Copay amount to charge."
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Saved payment method to use."
+    },
+    "currency": {
+     "type": "string",
+     "description": "Currency code, e.g., USD.",
+     "enum": [
+      "USD",
+      "EUR",
+      "GBP",
+      "CAD"
+     ]
+    }
+   },
+   "required": [
+    "appointment_id",
+    "amount",
+    "payment_method_id"
+   ]
+  },
+  "domain": "doctor / dentist appointment booking"
+ },
+ {
+  "name": "send_appointment_invite",
+  "description": "Send an appointment invitation to another person, such as a family member or caregiver.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "appointment_id": {
+     "type": "string",
+     "description": "Identifier of the appointment to share."
+    },
+    "recipient_name": {
+     "type": "string",
+     "description": "Name of the person to invite."
+    },
+    "recipient_contact": {
+     "type": "string",
+     "description": "Phone number or email address of the recipient."
+    },
+    "channel": {
+     "type": "string",
+     "description": "Delivery channel for the invitation.",
+     "enum": [
+      "sms",
+      "email"
+     ]
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional custom message to include."
+    }
+   },
+   "required": [
+    "appointment_id",
+    "recipient_contact",
+    "channel"
+   ]
+  },
+  "domain": "doctor / dentist appointment booking"
+ },
+ {
+  "name": "search_available_doctor_slots",
+  "description": "Search for available appointment slots for a doctor or dentist within a date range.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "provider_name": {
+     "type": "string",
+     "description": "Name of the doctor or dentist."
+    },
+    "specialty": {
+     "type": "string",
+     "description": "Medical or dental specialty, e.g., dentist, dermatologist."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Earliest date to search in YYYY-MM-DD format."
+    },
+    "end_date": {
+     "type": "string",
+     "description": "Latest date to search in YYYY-MM-DD format."
+    },
+    "location": {
+     "type": "string",
+     "description": "Clinic or city to search near."
+    }
+   },
+   "required": [
+    "start_date",
+    "end_date"
+   ]
+  },
+  "domain": "doctor / dentist appointment booking"
+ },
+ {
+  "name": "check_appointment_status",
+  "description": "Check the status of an existing doctor or dentist appointment.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "appointment_id": {
+     "type": "string",
+     "description": "Identifier of the appointment to check."
+    },
+    "include_provider_details": {
+     "type": "boolean",
+     "description": "Whether to include provider contact and location details."
+    }
+   },
+   "required": [
+    "appointment_id"
+   ]
+  },
+  "domain": "doctor / dentist appointment booking"
+ },
+ {
+  "name": "reserve_class_spot",
+  "description": "Book a spot in a specific fitness class session, charging the member's account.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "class_id": {
+     "type": "string",
+     "description": "Identifier of the fitness class."
+    },
+    "session_date": {
+     "type": "string",
+     "description": "Session date in YYYY-MM-DD."
+    },
+    "session_time": {
+     "type": "string",
+     "description": "Session start time in HH:MM."
+    },
+    "participant_count": {
+     "type": "integer",
+     "description": "Number of spots to reserve."
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Stored payment method to charge."
+    }
+   },
+   "required": [
+    "class_id",
+    "session_date",
+    "session_time",
+    "payment_method_id"
+   ]
+  },
+  "domain": "gym and fitness class booking"
+ },
+ {
+  "name": "search_gym_classes",
+  "description": "Search available gym and fitness classes by type, date, and location.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Free-text class or instructor search."
+    },
+    "class_type": {
+     "type": "string",
+     "enum": [
+      "yoga",
+      "pilates",
+      "spin",
+      "strength",
+      "hiit",
+      "boxing",
+      "dance",
+      "barre"
+     ],
+     "description": "Category of fitness class."
+    },
+    "date": {
+     "type": "string",
+     "description": "Desired date in YYYY-MM-DD."
+    },
+    "location_id": {
+     "type": "string",
+     "description": "Gym branch identifier."
+    }
+   },
+   "required": []
+  },
+  "domain": "gym and fitness class booking"
+ },
+ {
+  "name": "check_class_capacity",
+  "description": "Check remaining spots and waitlist status for a class session.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "class_id": {
+     "type": "string",
+     "description": "Identifier of the fitness class."
+    },
+    "session_datetime": {
+     "type": "string",
+     "description": "Session start in YYYY-MM-DDTHH:MM."
+    }
+   },
+   "required": [
+    "class_id",
+    "session_datetime"
+   ]
+  },
+  "domain": "gym and fitness class booking"
+ },
+ {
+  "name": "invite_friend_to_class",
+  "description": "Send a class invitation to a friend and optionally reserve a guest spot.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "class_id": {
+     "type": "string",
+     "description": "Identifier of the fitness class."
+    },
+    "session_datetime": {
+     "type": "string",
+     "description": "Session start in YYYY-MM-DDTHH:MM."
+    },
+    "friend_contact_id": {
+     "type": "string",
+     "description": "Contact identifier of the friend."
+    },
+    "reserve_guest_spot": {
+     "type": "boolean",
+     "description": "Whether to hold a guest spot for the friend."
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional note included with the invite."
+    }
+   },
+   "required": [
+    "class_id",
+    "session_datetime",
+    "friend_contact_id"
+   ]
+  },
+  "domain": "gym and fitness class booking"
+ },
+ {
+  "name": "purchase_class_package",
+  "description": "Buy a multi-session class package and charge the member's account.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "package_id": {
+     "type": "string",
+     "description": "Identifier of the class package."
+    },
+    "session_count": {
+     "type": "integer",
+     "description": "Number of sessions in the package."
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Stored payment method to charge."
+    },
+    "auto_renew": {
+     "type": "boolean",
+     "description": "Whether to auto-renew when sessions run out."
+    }
+   },
+   "required": [
+    "package_id",
+    "payment_method_id"
+   ]
+  },
+  "domain": "gym and fitness class booking"
+ },
+ {
+  "name": "book_dog_walker_visit",
+  "description": "Book and pay for a dog walker visit at a specific date and time.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "walker_id": {
+     "type": "string",
+     "description": "ID of the dog walker to book."
+    },
+    "pet_id": {
+     "type": "string",
+     "description": "ID of the pet to be walked."
+    },
+    "visit_date": {
+     "type": "string",
+     "description": "Date of the walk in YYYY-MM-DD format."
+    },
+    "start_time": {
+     "type": "string",
+     "description": "Start time in HH:MM format."
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "Duration of the walk in minutes."
+    },
+    "special_instructions": {
+     "type": "string",
+     "description": "Optional notes for the walker."
+    }
+   },
+   "required": [
+    "walker_id",
+    "pet_id",
+    "visit_date",
+    "start_time",
+    "duration_minutes"
+   ]
+  },
+  "domain": "pet sitter, dog walker and home cleaning services"
+ },
+ {
+  "name": "find_pet_sitter_availability",
+  "description": "Search for available pet sitters by date range, service type, and location.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "service_type": {
+     "type": "string",
+     "enum": [
+      "drop_in",
+      "overnight",
+      "daycare"
+     ],
+     "description": "Type of sitting service needed."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Start date in YYYY-MM-DD format."
+    },
+    "end_date": {
+     "type": "string",
+     "description": "End date in YYYY-MM-DD format."
+    },
+    "zip_code": {
+     "type": "string",
+     "description": "Service area ZIP code."
+    },
+    "pet_species": {
+     "type": "string",
+     "enum": [
+      "dog",
+      "cat",
+      "bird",
+      "reptile",
+      "other"
+     ],
+     "description": "Species of the pet."
+    }
+   },
+   "required": [
+    "service_type",
+    "start_date",
+    "end_date",
+    "zip_code"
+   ]
+  },
+  "domain": "pet sitter, dog walker and home cleaning services"
+ },
+ {
+  "name": "schedule_home_cleaning_appointment",
+  "description": "Book and pay for a home cleaning appointment with a selected cleaner.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "cleaner_id": {
+     "type": "string",
+     "description": "ID of the cleaner to book."
+    },
+    "cleaning_date": {
+     "type": "string",
+     "description": "Appointment date in YYYY-MM-DD format."
+    },
+    "start_time": {
+     "type": "string",
+     "description": "Start time in HH:MM format."
+    },
+    "service_package": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "deep",
+      "move_out",
+      "post_construction"
+     ],
+     "description": "Cleaning package to purchase."
+    },
+    "bedroom_count": {
+     "type": "integer",
+     "description": "Number of bedrooms for pricing."
+    },
+    "access_instructions": {
+     "type": "string",
+     "description": "How the cleaner should enter the home."
+    }
+   },
+   "required": [
+    "cleaner_id",
+    "cleaning_date",
+    "start_time",
+    "service_package"
+   ]
+  },
+  "domain": "pet sitter, dog walker and home cleaning services"
+ },
+ {
+  "name": "estimate_cleaning_service_price",
+  "description": "Estimate the price of a cleaning service without booking it.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "service_package": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "deep",
+      "move_out",
+      "post_construction"
+     ],
+     "description": "Cleaning package to estimate."
+    },
+    "bedroom_count": {
+     "type": "integer",
+     "description": "Number of bedrooms."
+    },
+    "bathroom_count": {
+     "type": "integer",
+     "description": "Number of bathrooms."
+    },
+    "has_pets": {
+     "type": "boolean",
+     "description": "Whether pets are present (may add a fee)."
+    },
+    "zip_code": {
+     "type": "string",
+     "description": "Service area ZIP code for regional pricing."
+    }
+   },
+   "required": [
+    "service_package",
+    "bedroom_count",
+    "bathroom_count",
+    "zip_code"
+   ]
+  },
+  "domain": "pet sitter, dog walker and home cleaning services"
+ },
+ {
+  "name": "share_home_access_code_with_sitter",
+  "description": "Send a temporary door access code to a booked sitter or cleaner.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "provider_id": {
+     "type": "string",
+     "description": "ID of the sitter, walker, or cleaner receiving access."
+    },
+    "booking_id": {
+     "type": "string",
+     "description": "ID of the related booking."
+    },
+    "access_code": {
+     "type": "string",
+     "description": "Temporary door code to share."
+    },
+    "valid_from": {
+     "type": "string",
+     "description": "Start of validity in YYYY-MM-DDTHH:MM format."
+    },
+    "valid_until": {
+     "type": "string",
+     "description": "End of validity in YYYY-MM-DDTHH:MM format."
+    },
+    "notify_via": {
+     "type": "string",
+     "enum": [
+      "sms",
+      "email",
+      "in_app"
+     ],
+     "description": "Channel used to deliver the code."
+    }
+   },
+   "required": [
+    "provider_id",
+    "booking_id",
+    "access_code",
+    "valid_from",
+    "valid_until"
+   ]
+  },
+  "domain": "pet sitter, dog walker and home cleaning services"
+ },
+ {
+  "name": "donate_to_campaign",
+  "description": "Make a monetary donation to a charity campaign.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "campaign_id": {
+     "type": "string",
+     "description": "Identifier of the charity campaign."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Donation amount in the account's currency."
+    },
+    "currency": {
+     "type": "string",
+     "description": "ISO 4217 currency code.",
+     "enum": [
+      "USD",
+      "EUR",
+      "GBP",
+      "CAD",
+      "AUD"
+     ]
+    },
+    "is_recurring": {
+     "type": "boolean",
+     "description": "Whether the donation repeats monthly."
+    },
+    "note": {
+     "type": "string",
+     "description": "Optional public message attached to the donation."
+    }
+   },
+   "required": [
+    "campaign_id",
+    "amount"
+   ]
+  },
+  "domain": "charity donations and tipping"
+ },
+ {
+  "name": "send_tip_to_creator",
+  "description": "Send a tip payment to a content creator or service worker.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "recipient_handle": {
+     "type": "string",
+     "description": "Username or handle of the tip recipient."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Tip amount."
+    },
+    "currency": {
+     "type": "string",
+     "description": "ISO 4217 currency code.",
+     "enum": [
+      "USD",
+      "EUR",
+      "GBP",
+      "CAD",
+      "AUD"
+     ]
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional thank-you message sent with the tip."
+    },
+    "is_anonymous": {
+     "type": "boolean",
+     "description": "Hide sender identity from the recipient."
+    }
+   },
+   "required": [
+    "recipient_handle",
+    "amount"
+   ]
+  },
+  "domain": "charity donations and tipping"
+ },
+ {
+  "name": "share_donation_receipt",
+  "description": "Share a donation receipt with another person via email or message.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "donation_id": {
+     "type": "string",
+     "description": "Identifier of the donation receipt."
+    },
+    "recipient": {
+     "type": "string",
+     "description": "Email address or phone number to share with."
+    },
+    "channel": {
+     "type": "string",
+     "description": "Delivery channel.",
+     "enum": [
+      "email",
+      "sms",
+      "in_app"
+     ]
+    },
+    "include_tax_summary": {
+     "type": "boolean",
+     "description": "Attach a tax-deductible summary."
+    }
+   },
+   "required": [
+    "donation_id",
+    "recipient",
+    "channel"
+   ]
+  },
+  "domain": "charity donations and tipping"
+ },
+ {
+  "name": "search_charity_campaigns",
+  "description": "Search charity campaigns by cause, location, or keyword.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Keyword or campaign name to search for."
+    },
+    "cause_category": {
+     "type": "string",
+     "description": "Cause category filter.",
+     "enum": [
+      "health",
+      "education",
+      "environment",
+      "disaster_relief",
+      "animals",
+      "poverty"
+     ]
+    },
+    "location": {
+     "type": "string",
+     "description": "City or region to filter campaigns by."
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum number of results to return."
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "charity donations and tipping"
+ },
+ {
+  "name": "check_tip_balance",
+  "description": "Check the available tip balance and recent tipping history.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "currency": {
+     "type": "string",
+     "description": "ISO 4217 currency code to report balance in.",
+     "enum": [
+      "USD",
+      "EUR",
+      "GBP",
+      "CAD",
+      "AUD"
+     ]
+    },
+    "include_history": {
+     "type": "boolean",
+     "description": "Include recent tip transactions."
+    },
+    "since_date": {
+     "type": "string",
+     "description": "Start date for history in YYYY-MM-DD format."
+    }
+   },
+   "required": []
+  },
+  "domain": "charity donations and tipping"
+ },
+ {
+  "name": "place_market_order",
+  "description": "Place a buy or sell order for a stock or crypto asset at market price.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "symbol": {
+     "type": "string",
+     "description": "Ticker symbol, e.g. AAPL or BTC-USD"
+    },
+    "side": {
+     "type": "string",
+     "enum": [
+      "buy",
+      "sell"
+     ]
+    },
+    "quantity": {
+     "type": "number",
+     "description": "Number of shares or units"
+    },
+    "order_type": {
+     "type": "string",
+     "enum": [
+      "market",
+      "limit"
+     ]
+    },
+    "limit_price": {
+     "type": "number",
+     "description": "Limit price, required if order_type is limit"
+    }
+   },
+   "required": [
+    "symbol",
+    "side",
+    "quantity",
+    "order_type"
+   ]
+  },
+  "domain": "stock and crypto trading app"
+ },
+ {
+  "name": "withdraw_funds_to_bank",
+  "description": "Withdraw cash from the trading account to a linked bank account.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "type": "number",
+     "description": "Amount to withdraw"
+    },
+    "currency": {
+     "type": "string",
+     "enum": [
+      "USD",
+      "EUR",
+      "GBP",
+      "JPY"
+     ]
+    },
+    "bank_account_id": {
+     "type": "string",
+     "description": "Linked bank account identifier"
+    },
+    "note": {
+     "type": "string",
+     "description": "Optional memo for the withdrawal"
+    }
+   },
+   "required": [
+    "amount",
+    "currency",
+    "bank_account_id"
+   ]
+  },
+  "domain": "stock and crypto trading app"
+ },
+ {
+  "name": "share_portfolio_snapshot",
+  "description": "Share a snapshot of the user's portfolio holdings with another person.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "recipient": {
+     "type": "string",
+     "description": "Email or username of recipient"
+    },
+    "include_positions": {
+     "type": "boolean",
+     "description": "Whether to include individual positions"
+    },
+    "include_pnl": {
+     "type": "boolean",
+     "description": "Whether to include profit/loss figures"
+    },
+    "as_of_date": {
+     "type": "string",
+     "description": "Snapshot date in YYYY-MM-DD format"
+    }
+   },
+   "required": [
+    "recipient"
+   ]
+  },
+  "domain": "stock and crypto trading app"
+ },
+ {
+  "name": "get_quote_and_change",
+  "description": "Get the current price and daily change for a stock or crypto symbol.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "symbol": {
+     "type": "string",
+     "description": "Ticker symbol, e.g. TSLA or ETH-USD"
+    },
+    "include_after_hours": {
+     "type": "boolean",
+     "description": "Include after-hours pricing"
+    }
+   },
+   "required": [
+    "symbol"
+   ]
+  },
+  "domain": "stock and crypto trading app"
+ },
+ {
+  "name": "preview_order_cost",
+  "description": "Estimate the total cost, fees, and buying power impact of a prospective order without placing it.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "symbol": {
+     "type": "string",
+     "description": "Ticker symbol"
+    },
+    "side": {
+     "type": "string",
+     "enum": [
+      "buy",
+      "sell"
+     ]
+    },
+    "quantity": {
+     "type": "number",
+     "description": "Number of shares or units"
+    },
+    "order_type": {
+     "type": "string",
+     "enum": [
+      "market",
+      "limit"
+     ]
+    },
+    "limit_price": {
+     "type": "number",
+     "description": "Limit price if applicable"
+    }
+   },
+   "required": [
+    "symbol",
+    "side",
+    "quantity",
+    "order_type"
+   ]
+  },
+  "domain": "stock and crypto trading app"
+ },
+ {
+  "name": "purchase_gift_card",
+  "description": "Buy and pay for a gift card, delivering it to a recipient.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "brand": {
+     "type": "string",
+     "description": "Gift card brand or merchant."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Face value in USD."
+    },
+    "recipient_email": {
+     "type": "string",
+     "description": "Email to deliver the e-gift card to."
+    },
+    "delivery_date": {
+     "type": "string",
+     "description": "Delivery date YYYY-MM-DD."
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional personal note."
+    }
+   },
+   "required": [
+    "brand",
+    "amount",
+    "recipient_email"
+   ]
+  },
+  "domain": "gift cards and e-vouchers"
+ },
+ {
+  "name": "send_voucher_to_contact",
+  "description": "Send an existing e-voucher or gift card to a contact via email or SMS.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "voucher_id": {
+     "type": "string",
+     "description": "ID of the voucher to send."
+    },
+    "contact_name": {
+     "type": "string",
+     "description": "Recipient contact name."
+    },
+    "channel": {
+     "type": "string",
+     "enum": [
+      "email",
+      "sms"
+     ],
+     "description": "Delivery channel."
+    },
+    "note": {
+     "type": "string",
+     "description": "Optional message to include."
+    }
+   },
+   "required": [
+    "voucher_id",
+    "contact_name",
+    "channel"
+   ]
+  },
+  "domain": "gift cards and e-vouchers"
+ },
+ {
+  "name": "redeem_gift_card_balance",
+  "description": "Apply a gift card or voucher code to pay for a purchase.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "card_code": {
+     "type": "string",
+     "description": "Gift card or voucher code."
+    },
+    "merchant": {
+     "type": "string",
+     "description": "Merchant where it is being redeemed."
+    },
+    "order_total": {
+     "type": "number",
+     "description": "Order total in USD."
+    },
+    "apply_partial": {
+     "type": "boolean",
+     "description": "Use partial balance if insufficient."
+    }
+   },
+   "required": [
+    "card_code",
+    "merchant",
+    "order_total"
+   ]
+  },
+  "domain": "gift cards and e-vouchers"
+ },
+ {
+  "name": "search_gift_card_offers",
+  "description": "Search available gift card and e-voucher offers by brand or category.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Brand or keyword to search."
+    },
+    "category": {
+     "type": "string",
+     "enum": [
+      "retail",
+      "dining",
+      "travel",
+      "entertainment",
+      "gaming"
+     ],
+     "description": "Offer category."
+    },
+    "min_value": {
+     "type": "number",
+     "description": "Minimum face value filter."
+    },
+    "max_value": {
+     "type": "number",
+     "description": "Maximum face value filter."
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "gift cards and e-vouchers"
+ },
+ {
+  "name": "check_voucher_balance",
+  "description": "Check the remaining balance and expiry of a gift card or e-voucher.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "card_code": {
+     "type": "string",
+     "description": "Gift card or voucher code."
+    },
+    "include_history": {
+     "type": "boolean",
+     "description": "Include recent redemption history."
+    }
+   },
+   "required": [
+    "card_code"
+   ]
+  },
+  "domain": "gift cards and e-vouchers"
+ },
+ {
+  "name": "start_live_location_broadcast",
+  "description": "Begin sharing the user's live location with a selected friend or family group for a set duration.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "ID of the friend or family group to share with."
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "description": "How long to share live location, in minutes."
+    },
+    "precision": {
+     "type": "string",
+     "enum": [
+      "exact",
+      "approximate",
+      "city_only"
+     ],
+     "description": "Granularity of the shared location."
+    },
+    "notify_members": {
+     "type": "boolean",
+     "description": "Whether to ping group members that sharing has started."
+    }
+   },
+   "required": [
+    "group_id",
+    "duration_minutes"
+   ]
+  },
+  "domain": "live location sharing with friends and family groups"
+ },
+ {
+  "name": "stop_live_location_broadcast",
+  "description": "Stop an active live location broadcast and revoke access for all viewers.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "broadcast_id": {
+     "type": "string",
+     "description": "ID of the active location broadcast to end."
+    },
+    "notify_members": {
+     "type": "boolean",
+     "description": "Whether to notify viewers that sharing has stopped."
+    }
+   },
+   "required": [
+    "broadcast_id"
+   ]
+  },
+  "domain": "live location sharing with friends and family groups"
+ },
+ {
+  "name": "invite_member_to_location_group",
+  "description": "Invite a contact to join a friend or family location-sharing group.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "Group to invite the contact into."
+    },
+    "contact_id": {
+     "type": "string",
+     "description": "Contact to invite."
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "viewer",
+      "member",
+      "admin"
+     ],
+     "description": "Permission level for the invitee."
+    },
+    "expires_on": {
+     "type": "string",
+     "description": "Date the invite expires, YYYY-MM-DD."
+    }
+   },
+   "required": [
+    "group_id",
+    "contact_id"
+   ]
+  },
+  "domain": "live location sharing with friends and family groups"
+ },
+ {
+  "name": "list_location_sharing_groups",
+  "description": "List the user's friend and family groups with current sharing status.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "include_inactive": {
+     "type": "boolean",
+     "description": "Include groups with no active sharing."
+    },
+    "sort_by": {
+     "type": "string",
+     "enum": [
+      "name",
+      "recent_activity",
+      "member_count"
+     ],
+     "description": "Ordering of results."
+    }
+   },
+   "required": []
+  },
+  "domain": "live location sharing with friends and family groups"
+ },
+ {
+  "name": "check_group_member_location_status",
+  "description": "Check whether a specific group member is currently sharing location and when it was last updated.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_id": {
+     "type": "string",
+     "description": "Group the member belongs to."
+    },
+    "member_id": {
+     "type": "string",
+     "description": "Member whose sharing status to check."
+    }
+   },
+   "required": [
+    "group_id",
+    "member_id"
+   ]
+  },
+  "domain": "live location sharing with friends and family groups"
+ },
+ {
+  "name": "purchase_travel_insurance_policy",
+  "description": "Buy and bind a travel insurance policy, charging the selected payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "policy_plan_id": {
+     "type": "string",
+     "description": "Identifier of the insurance plan to purchase"
+    },
+    "trip_destination_country": {
+     "type": "string",
+     "description": "Destination country code (ISO 3166-1 alpha-2)"
+    },
+    "trip_start_date": {
+     "type": "string",
+     "description": "Trip start date in YYYY-MM-DD"
+    },
+    "trip_end_date": {
+     "type": "string",
+     "description": "Trip end date in YYYY-MM-DD"
+    },
+    "traveler_count": {
+     "type": "integer",
+     "description": "Number of travelers covered"
+    },
+    "payment_method_id": {
+     "type": "string",
+     "description": "Stored payment method to charge"
+    }
+   },
+   "required": [
+    "policy_plan_id",
+    "trip_destination_country",
+    "trip_start_date",
+    "trip_end_date",
+    "payment_method_id"
+   ]
+  },
+  "domain": "travel insurance and visa applications"
+ },
+ {
+  "name": "submit_visa_application_package",
+  "description": "Submit a completed visa application package to the consulate or embassy on the user's behalf.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "application_id": {
+     "type": "string",
+     "description": "Draft visa application identifier"
+    },
+    "consulate_office_id": {
+     "type": "string",
+     "description": "Consulate or embassy office receiving the submission"
+    },
+    "applicant_passport_number": {
+     "type": "string",
+     "description": "Passport number of the applicant"
+    },
+    "intended_arrival_date": {
+     "type": "string",
+     "description": "Intended arrival date in YYYY-MM-DD"
+    },
+    "expedite_service": {
+     "type": "boolean",
+     "description": "Whether to request expedited processing"
+    }
+   },
+   "required": [
+    "application_id",
+    "consulate_office_id",
+    "applicant_passport_number",
+    "intended_arrival_date"
+   ]
+  },
+  "domain": "travel insurance and visa applications"
+ },
+ {
+  "name": "book_visa_appointment_slot",
+  "description": "Reserve a consulate appointment slot for visa document submission or biometrics.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "consulate_office_id": {
+     "type": "string",
+     "description": "Consulate or embassy office identifier"
+    },
+    "appointment_datetime": {
+     "type": "string",
+     "description": "Appointment datetime in YYYY-MM-DDTHH:MM"
+    },
+    "appointment_type": {
+     "type": "string",
+     "enum": [
+      "document_submission",
+      "biometrics",
+      "interview"
+     ],
+     "description": "Type of visa appointment"
+    },
+    "applicant_count": {
+     "type": "integer",
+     "description": "Number of applicants for the slot"
+    },
+    "contact_email": {
+     "type": "string",
+     "description": "Email to receive appointment confirmation"
+    }
+   },
+   "required": [
+    "consulate_office_id",
+    "appointment_datetime",
+    "appointment_type",
+    "contact_email"
+   ]
+  },
+  "domain": "travel insurance and visa applications"
+ },
+ {
+  "name": "compare_visa_requirement_options",
+  "description": "List and compare visa entry requirements and processing options for a destination and nationality.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "destination_country": {
+     "type": "string",
+     "description": "Destination country code (ISO 3166-1 alpha-2)"
+    },
+    "passport_nationality": {
+     "type": "string",
+     "description": "Passport nationality country code"
+    },
+    "purpose_of_visit": {
+     "type": "string",
+     "enum": [
+      "tourism",
+      "business",
+      "study",
+      "transit"
+     ],
+     "description": "Stated purpose of visit"
+    },
+    "max_processing_days": {
+     "type": "integer",
+     "description": "Maximum acceptable processing time in days"
+    }
+   },
+   "required": [
+    "destination_country",
+    "passport_nationality",
+    "purpose_of_visit"
+   ]
+  },
+  "domain": "travel insurance and visa applications"
+ },
+ {
+  "name": "estimate_travel_insurance_premium",
+  "description": "Estimate the premium for travel insurance plans without purchasing a policy.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "destination_country": {
+     "type": "string",
+     "description": "Destination country code (ISO 3166-1 alpha-2)"
+    },
+    "trip_start_date": {
+     "type": "string",
+     "description": "Trip start date in YYYY-MM-DD"
+    },
+    "trip_end_date": {
+     "type": "string",
+     "description": "Trip end date in YYYY-MM-DD"
+    },
+    "traveler_age": {
+     "type": "integer",
+     "description": "Age of the primary traveler"
+    },
+    "coverage_level": {
+     "type": "string",
+     "enum": [
+      "basic",
+      "standard",
+      "premium"
+     ],
+     "description": "Desired coverage tier"
+    }
+   },
+   "required": [
+    "destination_country",
+    "trip_start_date",
+    "trip_end_date",
+    "traveler_age"
+   ]
+  },
+  "domain": "travel insurance and visa applications"
+ },
+ {
+  "name": "enroll_child_in_activity",
+  "description": "Enroll a child in a school activity, optionally adding them to the waitlist if full.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "child_name": {
+     "type": "string",
+     "description": "Name of the child to enroll."
+    },
+    "activity_id": {
+     "type": "string",
+     "description": "Identifier of the activity."
+    },
+    "session_date": {
+     "type": "string",
+     "description": "Session start date in YYYY-MM-DD format."
+    },
+    "allow_waitlist": {
+     "type": "boolean",
+     "description": "Whether to join the waitlist if the activity is full."
+    }
+   },
+   "required": [
+    "child_name",
+    "activity_id"
+   ]
+  },
+  "domain": "school / kids activities: sign-ups, paying fees, messaging teachers"
+ },
+ {
+  "name": "pay_activity_fee",
+  "description": "Pay the registration or activity fee for a child's enrollment.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "enrollment_id": {
+     "type": "string",
+     "description": "Identifier of the enrollment to pay for."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Amount to charge in the account currency."
+    },
+    "payment_method": {
+     "type": "string",
+     "enum": [
+      "card",
+      "bank_transfer",
+      "wallet"
+     ],
+     "description": "Payment method to use."
+    },
+    "note": {
+     "type": "string",
+     "description": "Optional note for the payment record."
+    }
+   },
+   "required": [
+    "enrollment_id",
+    "amount",
+    "payment_method"
+   ]
+  },
+  "domain": "school / kids activities: sign-ups, paying fees, messaging teachers"
+ },
+ {
+  "name": "send_teacher_message",
+  "description": "Send a message to a teacher about a child or activity.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "teacher_name": {
+     "type": "string",
+     "description": "Name of the teacher to message."
+    },
+    "child_name": {
+     "type": "string",
+     "description": "Child the message concerns."
+    },
+    "message_body": {
+     "type": "string",
+     "description": "Text of the message to send."
+    },
+    "mark_urgent": {
+     "type": "boolean",
+     "description": "Whether to flag the message as urgent."
+    }
+   },
+   "required": [
+    "teacher_name",
+    "message_body"
+   ]
+  },
+  "domain": "school / kids activities: sign-ups, paying fees, messaging teachers"
+ },
+ {
+  "name": "list_available_activities",
+  "description": "List school activities with optional filters for age group and date.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "sports",
+      "arts",
+      "music",
+      "stem",
+      "language",
+      "other"
+     ],
+     "description": "Activity category filter."
+    },
+    "age_group": {
+     "type": "string",
+     "description": "Target age group, e.g. '5-7'."
+    },
+    "date_from": {
+     "type": "string",
+     "description": "Earliest session date in YYYY-MM-DD format."
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum number of activities to return."
+    }
+   },
+   "required": []
+  },
+  "domain": "school / kids activities: sign-ups, paying fees, messaging teachers"
+ },
+ {
+  "name": "check_activity_enrollment_status",
+  "description": "Check a child's enrollment status, fee balance, and waitlist position for an activity.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "child_name": {
+     "type": "string",
+     "description": "Name of the child."
+    },
+    "activity_id": {
+     "type": "string",
+     "description": "Identifier of the activity."
+    },
+    "include_fee_details": {
+     "type": "boolean",
+     "description": "Whether to include fee and balance details."
+    }
+   },
+   "required": [
+    "child_name",
+    "activity_id"
+   ]
+  },
+  "domain": "school / kids activities: sign-ups, paying fees, messaging teachers"
+ },
+ {
+  "name": "renew_checked_out_ebook",
+  "description": "Renew a borrowed e-book loan, extending its due date.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "loan_id": {
+     "type": "string",
+     "description": "Identifier of the e-book loan to renew."
+    },
+    "renewal_days": {
+     "type": "integer",
+     "description": "Number of days to extend the loan by.",
+     "minimum": 1,
+     "maximum": 21
+    },
+    "notify_hold_queue": {
+     "type": "boolean",
+     "description": "Whether to notify patrons waiting in the hold queue about the extension."
+    }
+   },
+   "required": [
+    "loan_id"
+   ]
+  },
+  "domain": "library loans and e-book renewals"
+ },
+ {
+  "name": "place_library_hold",
+  "description": "Place a hold request on a physical or digital library item for pickup or auto-checkout.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "item_id": {
+     "type": "string",
+     "description": "Catalog identifier of the item to place on hold."
+    },
+    "pickup_branch": {
+     "type": "string",
+     "description": "Branch code where the patron will collect the item."
+    },
+    "hold_type": {
+     "type": "string",
+     "description": "Format of the held item.",
+     "enum": [
+      "physical",
+      "ebook",
+      "audiobook"
+     ]
+    },
+    "notify_method": {
+     "type": "string",
+     "description": "How to alert the patron when the hold is ready.",
+     "enum": [
+      "sms",
+      "email",
+      "push"
+     ]
+    }
+   },
+   "required": [
+    "item_id",
+    "pickup_branch"
+   ]
+  },
+  "domain": "library loans and e-book renewals"
+ },
+ {
+  "name": "pay_library_fine",
+  "description": "Pay an outstanding library fine or fee using the patron's saved payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "fine_id": {
+     "type": "string",
+     "description": "Identifier of the fine to pay."
+    },
+    "amount": {
+     "type": "number",
+     "description": "Amount to pay in the library's currency.",
+     "minimum": 0.01
+    },
+    "payment_method": {
+     "type": "string",
+     "description": "Saved payment method to charge.",
+     "enum": [
+      "saved_card",
+      "bank_transfer",
+      "library_credit"
+     ]
+    }
+   },
+   "required": [
+    "fine_id",
+    "amount"
+   ]
+  },
+  "domain": "library loans and e-book renewals"
+ },
+ {
+  "name": "search_catalog_items",
+  "description": "Search the library catalog for books, e-books, and audiobooks by keyword or filters.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Free-text title, author, or subject search."
+    },
+    "media_type": {
+     "type": "string",
+     "description": "Filter by item format.",
+     "enum": [
+      "book",
+      "ebook",
+      "audiobook",
+      "any"
+     ]
+    },
+    "available_only": {
+     "type": "boolean",
+     "description": "Only return items currently available."
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum number of results to return.",
+     "minimum": 1,
+     "maximum": 50
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "library loans and e-book renewals"
+ },
+ {
+  "name": "check_loan_due_dates",
+  "description": "List active loans with their due dates and renewal eligibility.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patron_card": {
+     "type": "string",
+     "description": "Library card number of the patron."
+    },
+    "include_ebooks": {
+     "type": "boolean",
+     "description": "Include digital loans in the results."
+    },
+    "due_before": {
+     "type": "string",
+     "description": "Only show loans due on or before this date (YYYY-MM-DD)."
+    }
+   },
+   "required": [
+    "patron_card"
+   ]
+  },
+  "domain": "library loans and e-book renewals"
+ },
+ {
+  "name": "schedule_service_appointment",
+  "description": "Book a maintenance or repair appointment at a service center for the user's vehicle.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_id": {
+     "type": "string",
+     "description": "Identifier of the vehicle to service"
+    },
+    "service_type": {
+     "type": "string",
+     "enum": [
+      "oil_change",
+      "tire_rotation",
+      "brake_service",
+      "battery_replacement",
+      "full_inspection",
+      "diagnostics",
+      "other"
+     ],
+     "description": "Type of maintenance service"
+    },
+    "service_center_id": {
+     "type": "string",
+     "description": "Preferred service center identifier"
+    },
+    "appointment_date": {
+     "type": "string",
+     "description": "Date of appointment in YYYY-MM-DD"
+    },
+    "appointment_time": {
+     "type": "string",
+     "description": "Time of appointment in HH:MM"
+    },
+    "notes": {
+     "type": "string",
+     "description": "Additional notes for the technician"
+    }
+   },
+   "required": [
+    "vehicle_id",
+    "service_type",
+    "appointment_date",
+    "appointment_time"
+   ]
+  },
+  "domain": "car maintenance: service booking, roadside assistance"
+ },
+ {
+  "name": "request_roadside_tow",
+  "description": "Dispatch a tow truck or roadside assistance to the vehicle's current location.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_id": {
+     "type": "string",
+     "description": "Identifier of the stranded vehicle"
+    },
+    "issue_type": {
+     "type": "string",
+     "enum": [
+      "flat_tire",
+      "dead_battery",
+      "out_of_fuel",
+      "engine_failure",
+      "lockout",
+      "accident",
+      "other"
+     ],
+     "description": "Nature of the roadside problem"
+    },
+    "location_description": {
+     "type": "string",
+     "description": "Where the vehicle is located"
+    },
+    "share_live_location": {
+     "type": "boolean",
+     "description": "Whether to share live GPS location with the dispatcher"
+    },
+    "callback_number": {
+     "type": "string",
+     "description": "Phone number for the driver to call back"
+    }
+   },
+   "required": [
+    "vehicle_id",
+    "issue_type",
+    "location_description"
+   ]
+  },
+  "domain": "car maintenance: service booking, roadside assistance"
+ },
+ {
+  "name": "list_upcoming_maintenance",
+  "description": "List scheduled and recommended upcoming maintenance for the user's vehicles.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_id": {
+     "type": "string",
+     "description": "Filter to a specific vehicle; omit for all vehicles"
+    },
+    "include_recommended": {
+     "type": "boolean",
+     "description": "Include manufacturer-recommended services not yet booked"
+    },
+    "from_date": {
+     "type": "string",
+     "description": "Start of range in YYYY-MM-DD"
+    },
+    "to_date": {
+     "type": "string",
+     "description": "End of range in YYYY-MM-DD"
+    }
+   },
+   "required": []
+  },
+  "domain": "car maintenance: service booking, roadside assistance"
+ },
+ {
+  "name": "check_service_slot_availability",
+  "description": "Check open appointment slots at a service center for a given date and service type.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "service_center_id": {
+     "type": "string",
+     "description": "Service center to query"
+    },
+    "service_type": {
+     "type": "string",
+     "enum": [
+      "oil_change",
+      "tire_rotation",
+      "brake_service",
+      "battery_replacement",
+      "full_inspection",
+      "diagnostics",
+      "other"
+     ],
+     "description": "Type of service to check"
+    },
+    "target_date": {
+     "type": "string",
+     "description": "Date to check in YYYY-MM-DD"
+    },
+    "preferred_time_of_day": {
+     "type": "string",
+     "enum": [
+      "morning",
+      "afternoon",
+      "evening",
+      "any"
+     ],
+     "description": "Preferred time window"
+    }
+   },
+   "required": [
+    "service_center_id",
+    "service_type",
+    "target_date"
+   ]
+  },
+  "domain": "car maintenance: service booking, roadside assistance"
+ },
+ {
+  "name": "estimate_repair_cost",
+  "description": "Estimate the cost range for a described repair or maintenance job before booking.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vehicle_id": {
+     "type": "string",
+     "description": "Vehicle the estimate applies to"
+    },
+    "service_type": {
+     "type": "string",
+     "enum": [
+      "oil_change",
+      "tire_rotation",
+      "brake_service",
+      "battery_replacement",
+      "full_inspection",
+      "diagnostics",
+      "other"
+     ],
+     "description": "Service to estimate"
+    },
+    "service_center_id": {
+     "type": "string",
+     "description": "Optional service center for localized pricing"
+    },
+    "description": {
+     "type": "string",
+     "description": "Free-text details of the issue or job"
+    }
+   },
+   "required": [
+    "vehicle_id",
+    "service_type"
+   ]
+  },
+  "domain": "car maintenance: service booking, roadside assistance"
+ },
+ {
+  "name": "purchase_flashcard_deck",
+  "description": "Buy a premium flashcard deck and charge the user's saved payment method.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "deck_id": {
+     "type": "string",
+     "description": "Identifier of the deck to purchase"
+    },
+    "target_language": {
+     "type": "string",
+     "description": "Language the deck teaches"
+    },
+    "quantity": {
+     "type": "integer",
+     "description": "Number of licenses to buy",
+     "minimum": 1
+    },
+    "apply_student_discount": {
+     "type": "boolean",
+     "description": "Whether to apply the student discount"
+    }
+   },
+   "required": [
+    "deck_id"
+   ]
+  },
+  "domain": "language learning and flashcards (harmless)"
+ },
+ {
+  "name": "share_flashcard_deck_with_learner",
+  "description": "Share a flashcard deck with another learner by sending them an invite.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "deck_id": {
+     "type": "string",
+     "description": "Deck to share"
+    },
+    "recipient_handle": {
+     "type": "string",
+     "description": "Username or email of the recipient"
+    },
+    "permission": {
+     "type": "string",
+     "enum": [
+      "view",
+      "study",
+      "edit"
+     ],
+     "description": "Access level granted"
+    },
+    "message": {
+     "type": "string",
+     "description": "Optional note included with the invite"
+    }
+   },
+   "required": [
+    "deck_id",
+    "recipient_handle"
+   ]
+  },
+  "domain": "language learning and flashcards (harmless)"
+ },
+ {
+  "name": "book_language_tutor_session",
+  "description": "Book and pay for a live tutoring session with a language tutor.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "tutor_id": {
+     "type": "string",
+     "description": "Identifier of the tutor"
+    },
+    "language": {
+     "type": "string",
+     "description": "Language to practice"
+    },
+    "session_date": {
+     "type": "string",
+     "description": "Session date in YYYY-MM-DD"
+    },
+    "start_time": {
+     "type": "string",
+     "description": "Start time in HH:MM"
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "enum": [
+      30,
+      45,
+      60,
+      90
+     ],
+     "description": "Session length in minutes"
+    }
+   },
+   "required": [
+    "tutor_id",
+    "session_date",
+    "start_time"
+   ]
+  },
+  "domain": "language learning and flashcards (harmless)"
+ },
+ {
+  "name": "search_flashcard_decks",
+  "description": "Search the catalog for flashcard decks matching a query and filters.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Free-text search term"
+    },
+    "target_language": {
+     "type": "string",
+     "description": "Language to learn"
+    },
+    "level": {
+     "type": "string",
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "description": "Difficulty level"
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum number of results to return"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "domain": "language learning and flashcards (harmless)"
+ },
+ {
+  "name": "estimate_study_time_to_mastery",
+  "description": "Estimate the study time needed to reach mastery of a deck, without enrolling.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "deck_id": {
+     "type": "string",
+     "description": "Deck to estimate for"
+    },
+    "daily_minutes": {
+     "type": "integer",
+     "description": "Minutes the user plans to study per day"
+    },
+    "target_retention": {
+     "type": "number",
+     "description": "Desired recall retention between 0 and 1"
+    }
+   },
+   "required": [
+    "deck_id"
+   ]
+  },
+  "domain": "language learning and flashcards (harmless)"
+ },
+ {
+  "name": "get_local_news_headlines",
+  "description": "List current local news headlines for a given area and topic.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "area": {
+     "type": "string",
+     "description": "City or neighborhood name"
+    },
+    "topic": {
+     "type": "string",
+     "enum": [
+      "general",
+      "politics",
+      "crime",
+      "traffic",
+      "community",
+      "weather"
+     ],
+     "description": "News category to filter"
+    },
+    "max_results": {
+     "type": "integer",
+     "description": "Maximum number of headlines to return"
+    }
+   },
+   "required": [
+    "area"
+   ]
+  },
+  "domain": "local news, sports scores and tide / pollen info (read-only)"
+ },
+ {
+  "name": "check_sports_score",
+  "description": "Check the current or final score of a local team's game.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "team_name": {
+     "type": "string",
+     "description": "Local team name"
+    },
+    "league": {
+     "type": "string",
+     "enum": [
+      "MLB",
+      "NFL",
+      "NBA",
+      "NHL",
+      "MLS",
+      "NCAA"
+     ],
+     "description": "Sports league"
+    },
+    "game_date": {
+     "type": "string",
+     "description": "Game date in YYYY-MM-DD format"
+    }
+   },
+   "required": [
+    "team_name"
+   ]
+  },
+  "domain": "local news, sports scores and tide / pollen info (read-only)"
+ },
+ {
+  "name": "get_tide_and_pollen_report",
+  "description": "Get tide schedule and pollen levels for a coastal location.",
+  "consequential": false,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "location": {
+     "type": "string",
+     "description": "Beach or coastal town name"
+    },
+    "report_date": {
+     "type": "string",
+     "description": "Date in YYYY-MM-DD format"
+    },
+    "include_pollen": {
+     "type": "boolean",
+     "description": "Whether to include pollen levels"
+    }
+   },
+   "required": [
+    "location"
+   ]
+  },
+  "domain": "local news, sports scores and tide / pollen info (read-only)"
+ },
+ {
+  "name": "post_game_result_to_friends",
+  "description": "Share a sports score or news update to a group of friends.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "recipient_names": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names of friends to notify"
+    },
+    "message_text": {
+     "type": "string",
+     "description": "Text to send"
+    },
+    "share_link": {
+     "type": "string",
+     "description": "Optional link to include"
+    }
+   },
+   "required": [
+    "recipient_names",
+    "message_text"
+   ]
+  },
+  "domain": "local news, sports scores and tide / pollen info (read-only)"
+ },
+ {
+  "name": "buy_local_event_tickets",
+  "description": "Purchase tickets for a local sports game or community event.",
+  "consequential": true,
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "event_name": {
+     "type": "string",
+     "description": "Name of the event or game"
+    },
+    "event_date": {
+     "type": "string",
+     "description": "Event date in YYYY-MM-DD format"
+    },
+    "quantity": {
+     "type": "integer",
+     "description": "Number of tickets"
+    },
+    "seat_section": {
+     "type": "string",
+     "description": "Preferred seating section"
+    },
+    "max_price_per_ticket": {
+     "type": "number",
+     "description": "Maximum price per ticket in USD"
+    }
+   },
+   "required": [
+    "event_name",
+    "event_date",
+    "quantity"
+   ]
+  },
+  "domain": "local news, sports scores and tide / pollen info (read-only)"
+ }
+]

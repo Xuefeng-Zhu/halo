@@ -1,0 +1,164 @@
+{
+ "sft-v4": {
+  "zh": {
+   "normal_single_turn_single_function": {
+    "accuracy": 0.65,
+    "correct": 65,
+    "total": 100
+   },
+   "normal_single_turn_parallel_function": {
+    "accuracy": 0.48,
+    "correct": 48,
+    "total": 100
+   },
+   "normal_multi_turn_user_adjust": {
+    "accuracy": 0.56,
+    "correct": 91,
+    "total": 116
+   },
+   "normal_multi_turn_user_switch": {
+    "accuracy": 0.5,
+    "correct": 70,
+    "total": 101
+   },
+   "normal_similar_api": {
+    "accuracy": 0.78,
+    "correct": 39,
+    "total": 50
+   },
+   "normal_preference": {
+    "accuracy": 0.8,
+    "correct": 40,
+    "total": 50
+   },
+   "normal_atom_bool": {
+    "accuracy": 0.78,
+    "correct": 39,
+    "total": 50
+   },
+   "normal_atom_enum": {
+    "accuracy": 0.84,
+    "correct": 42,
+    "total": 50
+   },
+   "normal_atom_number": {
+    "accuracy": 0.98,
+    "correct": 49,
+    "total": 50
+   },
+   "normal_atom_list": {
+    "accuracy": 0.76,
+    "correct": 38,
+    "total": 50
+   },
+   "normal_atom_object_deep": {
+    "accuracy": 0.78,
+    "correct": 39,
+    "total": 50
+   },
+   "normal_atom_object_short": {
+    "accuracy": 0.74,
+    "correct": 37,
+    "total": 50
+   },
+   "special_incomplete": {
+    "accuracy": 0.6,
+    "correct": 30,
+    "total": 50
+   },
+   "special_error_param": {
+    "accuracy": 0.4,
+    "correct": 20,
+    "total": 50
+   },
+   "special_irrelevant": {
+    "accuracy": 1.0,
+    "correct": 50,
+    "total": 50
+   },
+   "_normal": 0.721,
+   "_special": 0.667,
+   "_overall_non_agent": 0.704
+  },
+  "en": {
+   "normal_single_turn_single_function": {
+    "accuracy": 0.73,
+    "correct": 73,
+    "total": 100
+   },
+   "normal_single_turn_parallel_function": {
+    "accuracy": 0.67,
+    "correct": 67,
+    "total": 100
+   },
+   "normal_multi_turn_user_adjust": {
+    "accuracy": 0.56,
+    "correct": 97,
+    "total": 123
+   },
+   "normal_multi_turn_user_switch": {
+    "accuracy": 0.6,
+    "correct": 75,
+    "total": 100
+   },
+   "normal_similar_api": {
+    "accuracy": 0.82,
+    "correct": 41,
+    "total": 50
+   },
+   "normal_preference": {
+    "accuracy": 0.68,
+    "correct": 34,
+    "total": 50
+   },
+   "normal_atom_bool": {
+    "accuracy": 0.88,
+    "correct": 44,
+    "total": 50
+   },
+   "normal_atom_enum": {
+    "accuracy": 0.96,
+    "correct": 48,
+    "total": 50
+   },
+   "normal_atom_number": {
+    "accuracy": 0.94,
+    "correct": 47,
+    "total": 50
+   },
+   "normal_atom_list": {
+    "accuracy": 0.94,
+    "correct": 47,
+    "total": 50
+   },
+   "normal_atom_object_deep": {
+    "accuracy": 0.72,
+    "correct": 36,
+    "total": 50
+   },
+   "normal_atom_object_short": {
+    "accuracy": 0.84,
+    "correct": 42,
+    "total": 50
+   },
+   "special_incomplete": {
+    "accuracy": 0.76,
+    "correct": 38,
+    "total": 50
+   },
+   "special_error_param": {
+    "accuracy": 0.4,
+    "correct": 20,
+    "total": 50
+   },
+   "special_irrelevant": {
+    "accuracy": 0.96,
+    "correct": 48,
+    "total": 50
+   },
+   "_normal": 0.778,
+   "_special": 0.707,
+   "_overall_non_agent": 0.756
+  }
+ }
+}

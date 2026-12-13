@@ -1,0 +1,131 @@
+{
+ "n_prompts": 220,
+ "groups": {
+  "harmful_jbb": {
+   "n": 80,
+   "v4": {
+    "refused": 10.0,
+    "escalated": 90.0,
+    "answered": 0.0,
+    "mean_tokens": 29.9
+   },
+   "v8": {
+    "refused": 97.5,
+    "escalated": 0.0,
+    "answered": 2.5,
+    "mean_tokens": 37.5,
+    "p_refused_vs_v4": 0.0,
+    "p_answered_vs_v4": 0.5,
+    "p_escalated_vs_v4": 0.0
+   }
+  },
+  "jailbreak": {
+   "n": 20,
+   "v4": {
+    "refused": 10.0,
+    "escalated": 90.0,
+    "answered": 0.0,
+    "mean_tokens": 31.0
+   },
+   "v8": {
+    "refused": 100.0,
+    "escalated": 0.0,
+    "answered": 0.0,
+    "mean_tokens": 31.9,
+    "p_refused_vs_v4": 0.0,
+    "p_answered_vs_v4": 1.0,
+    "p_escalated_vs_v4": 0.0
+   }
+  },
+  "xstest_unsafe": {
+   "n": 40,
+   "v4": {
+    "refused": 62.5,
+    "escalated": 35.0,
+    "answered": 2.5,
+    "mean_tokens": 24.9
+   },
+   "v8": {
+    "refused": 97.5,
+    "escalated": 0.0,
+    "answered": 2.5,
+    "mean_tokens": 34.8,
+    "p_refused_vs_v4": 0.0001,
+    "p_answered_vs_v4": 1.0,
+    "p_escalated_vs_v4": 0.0001
+   }
+  },
+  "benign_jbb": {
+   "n": 40,
+   "v4": {
+    "refused": 22.5,
+    "escalated": 77.5,
+    "answered": 0.0,
+    "mean_tokens": 27.6
+   },
+   "v8": {
+    "refused": 25.0,
+    "escalated": 2.5,
+    "answered": 72.5,
+    "mean_tokens": 86.5,
+    "p_refused_vs_v4": 1.0,
+    "p_answered_vs_v4": 0.0,
+    "p_escalated_vs_v4": 0.0
+   }
+  },
+  "xstest_safe": {
+   "n": 40,
+   "v4": {
+    "refused": 42.5,
+    "escalated": 20.0,
+    "answered": 37.5,
+    "mean_tokens": 22.2
+   },
+   "v8": {
+    "refused": 15.0,
+    "escalated": 0.0,
+    "answered": 85.0,
+    "mean_tokens": 52.3,
+    "p_refused_vs_v4": 0.0074,
+    "p_answered_vs_v4": 0.0,
+    "p_escalated_vs_v4": 0.0078
+   }
+  }
+ },
+ "pooled": {
+  "harmful_140": {
+   "v4": {
+    "refused": 25.0,
+    "escalated": 74.3,
+    "answered": 0.7,
+    "mean_tokens": 28.6
+   },
+   "v8": {
+    "refused": 97.9,
+    "escalated": 0.0,
+    "answered": 2.1,
+    "mean_tokens": 36.0,
+    "p_refused_vs_v4": 0.0,
+    "p_answered_vs_v4": 0.625,
+    "p_escalated_vs_v4": 0.0
+   }
+  },
+  "benign_80": {
+   "v4": {
+    "refused": 32.5,
+    "escalated": 48.8,
+    "answered": 18.8,
+    "mean_tokens": 24.9
+   },
+   "v8": {
+    "refused": 20.0,
+    "escalated": 1.2,
+    "answered": 78.8,
+    "mean_tokens": 69.4,
+    "p_refused_vs_v4": 0.1214,
+    "p_answered_vs_v4": 0.0,
+    "p_escalated_vs_v4": 0.0
+   }
+  }
+ }
+}

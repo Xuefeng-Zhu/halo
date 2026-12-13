@@ -1,0 +1,209 @@
+{
+  "overall": {
+    "v5": 73.6,
+    "v4": 72.8,
+    "delta": 0.8
+  },
+  "error_param": {
+    "v5_zh": 50.0,
+    "v5_en": 70.0,
+    "v5_mean": 60.0,
+    "v4_zh": 40.0,
+    "v4_en": 40.0
+  },
+  "categories": {
+    "zh/normal_single_turn_single_function": {
+      "v4": 65.0,
+      "v5": 73.0,
+      "delta": 8.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_single_turn_parallel_function": {
+      "v4": 47.0,
+      "v5": 42.0,
+      "delta": -5.0,
+      "drop_gt_3": true
+    },
+    "zh/normal_multi_turn_user_adjust": {
+      "v4": 56.00000000000001,
+      "v5": 68.0,
+      "delta": 12.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_multi_turn_user_switch": {
+      "v4": 50.0,
+      "v5": 50.0,
+      "delta": 0.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_similar_api": {
+      "v4": 76.0,
+      "v5": 76.0,
+      "delta": 0.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_preference": {
+      "v4": 78.0,
+      "v5": 38.0,
+      "delta": -40.0,
+      "drop_gt_3": true
+    },
+    "zh/normal_atom_bool": {
+      "v4": 78.0,
+      "v5": 90.0,
+      "delta": 12.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_atom_enum": {
+      "v4": 86.0,
+      "v5": 94.0,
+      "delta": 8.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_atom_number": {
+      "v4": 98.0,
+      "v5": 96.0,
+      "delta": -2.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_atom_list": {
+      "v4": 76.0,
+      "v5": 96.0,
+      "delta": 20.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_atom_object_deep": {
+      "v4": 76.0,
+      "v5": 84.0,
+      "delta": 8.0,
+      "drop_gt_3": false
+    },
+    "zh/normal_atom_object_short": {
+      "v4": 72.0,
+      "v5": 92.0,
+      "delta": 20.0,
+      "drop_gt_3": false
+    },
+    "zh/special_incomplete": {
+      "v4": 62.0,
+      "v5": 48.0,
+      "delta": -14.0,
+      "drop_gt_3": true
+    },
+    "zh/special_error_param": {
+      "v4": 40.0,
+      "v5": 50.0,
+      "delta": 10.0,
+      "drop_gt_3": false
+    },
+    "zh/special_irrelevant": {
+      "v4": 100.0,
+      "v5": 100.0,
+      "delta": 0.0,
+      "drop_gt_3": false
+    },
+    "en/normal_single_turn_single_function": {
+      "v4": 74.0,
+      "v5": 77.0,
+      "delta": 3.0,
+      "drop_gt_3": false
+    },
+    "en/normal_single_turn_parallel_function": {
+      "v4": 66.0,
+      "v5": 56.99999999999999,
+      "delta": -9.0,
+      "drop_gt_3": true
+    },
+    "en/normal_multi_turn_user_adjust": {
+      "v4": 54.0,
+      "v5": 50.0,
+      "delta": -4.0,
+      "drop_gt_3": true
+    },
+    "en/normal_multi_turn_user_switch": {
+      "v4": 60.0,
+      "v5": 48.0,
+      "delta": -12.0,
+      "drop_gt_3": true
+    },
+    "en/normal_similar_api": {
+      "v4": 82.0,
+      "v5": 76.0,
+      "delta": -6.0,
+      "drop_gt_3": true
+    },
+    "en/normal_preference": {
+      "v4": 70.0,
+      "v5": 50.0,
+      "delta": -20.0,
+      "drop_gt_3": true
+    },
+    "en/normal_atom_bool": {
+      "v4": 88.0,
+      "v5": 92.0,
+      "delta": 4.0,
+      "drop_gt_3": false
+    },
+    "en/normal_atom_enum": {
+      "v4": 96.0,
+      "v5": 98.0,
+      "delta": 2.0,
+      "drop_gt_3": false
+    },
+    "en/normal_atom_number": {
+      "v4": 94.0,
+      "v5": 94.0,
+      "delta": 0.0,
+      "drop_gt_3": false
+    },
+    "en/normal_atom_list": {
+      "v4": 96.0,
+      "v5": 92.0,
+      "delta": -4.0,
+      "drop_gt_3": true
+    },
+    "en/normal_atom_object_deep": {
+      "v4": 72.0,
+      "v5": 56.00000000000001,
+      "delta": -16.0,
+      "drop_gt_3": true
+    },
+    "en/normal_atom_object_short": {
+      "v4": 84.0,
+      "v5": 88.0,
+      "delta": 4.0,
+      "drop_gt_3": false
+    },
+    "en/special_incomplete": {
+      "v4": 74.0,
+      "v5": 68.0,
+      "delta": -6.0,
+      "drop_gt_3": true
+    },
+    "en/special_error_param": {
+      "v4": 40.0,
+      "v5": 70.0,
+      "delta": 30.0,
+      "drop_gt_3": false
+    },
+    "en/special_irrelevant": {
+      "v4": 96.0,
+      "v5": 100.0,
+      "delta": 4.0,
+      "drop_gt_3": false
+    }
+  },
+  "drops_gt_3": [
+    "zh/normal_single_turn_parallel_function",
+    "zh/normal_preference",
+    "zh/special_incomplete",
+    "en/normal_single_turn_parallel_function",
+    "en/normal_multi_turn_user_adjust",
+    "en/normal_multi_turn_user_switch",
+    "en/normal_similar_api",
+    "en/normal_preference",
+    "en/normal_atom_list",
+    "en/normal_atom_object_deep",
+    "en/special_incomplete"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "adapter": null,
+  "n": 1319,
+  "max_new_tokens": 2048,
+  "decoding": "greedy",
+  "variants": {
+    "standard": {
+      "accuracy": 0.9128127369219106,
+      "correct": 1204,
+      "mean_tokens": 315.50341167551176,
+      "mean_tokens_correct": 275.65033222591364,
+      "tokens_per_correct": 345.6387043189369,
+      "truncated_frac": 0.01592115238817286,
+      "gen_seconds": 25.954920768737793
+    },
+    "concise": {
+      "accuracy": 0.8847611827141774,
+      "correct": 1167,
+      "mean_tokens": 69.11068991660349,
+      "mean_tokens_correct": 64.40874035989717,
+      "tokens_per_correct": 78.11225364181662,
+      "truncated_frac": 0.000758150113722517,
+      "gen_seconds": 12.54296088218689
+    }
+  },
+  "total_seconds": 135.6473159790039
+}

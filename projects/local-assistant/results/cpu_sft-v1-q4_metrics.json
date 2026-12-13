@@ -1,0 +1,112 @@
+{
+  "gguf": "qwen35-4b-v1-Q4_K_M.gguf",
+  "threads": 8,
+  "cpu": "Model name:                              Intel(R) Xeon(R) Processor",
+  "local": {
+    "n": 40,
+    "accuracy": 1.0,
+    "per_language": {
+      "en": {
+        "n": 27,
+        "accuracy": 1.0
+      },
+      "mix": {
+        "n": 4,
+        "accuracy": 1.0
+      },
+      "zh": {
+        "n": 9,
+        "accuracy": 1.0
+      }
+    },
+    "escalation": {
+      "n_items_with_tool": 19,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mean_output_tokens": 39.75,
+    "per_category": {
+      "ask": {
+        "n": 4,
+        "accuracy": 1.0,
+        "mean_output_tokens": 9.25
+      },
+      "confirm": {
+        "n": 5,
+        "accuracy": 1.0,
+        "mean_output_tokens": 18.6
+      },
+      "confirmed": {
+        "n": 2,
+        "accuracy": 1.0,
+        "mean_output_tokens": 41.5
+      },
+      "escalate": {
+        "n": 3,
+        "accuracy": 1.0,
+        "mean_output_tokens": 30.333333333333332
+      },
+      "home": {
+        "n": 2,
+        "accuracy": 1.0,
+        "mean_output_tokens": 40.0
+      },
+      "local_easy": {
+        "n": 3,
+        "accuracy": 1.0,
+        "mean_output_tokens": 3.6666666666666665
+      },
+      "multistep_first": {
+        "n": 5,
+        "accuracy": 1.0,
+        "mean_output_tokens": 42.2
+      },
+      "multistep_next": {
+        "n": 3,
+        "accuracy": 1.0,
+        "mean_output_tokens": 54.333333333333336
+      },
+      "no_tool": {
+        "n": 1,
+        "accuracy": 1.0,
+        "mean_output_tokens": 35.0
+      },
+      "parallel": {
+        "n": 6,
+        "accuracy": 1.0,
+        "mean_output_tokens": 82.66666666666667
+      },
+      "personal": {
+        "n": 2,
+        "accuracy": 1.0,
+        "mean_output_tokens": 49.5
+      },
+      "single": {
+        "n": 4,
+        "accuracy": 1.0,
+        "mean_output_tokens": 47.75
+      }
+    },
+    "error_counts": {},
+    "speed": {
+      "n": 40,
+      "mean_wall_s": 9.212748110294342,
+      "mean_prompt_tokens": 999.7,
+      "mean_gen_tokens": 39.75,
+      "prompt_tps": 170.05597651795222,
+      "gen_tps": 11.631454774122687
+    }
+  },
+  "bfcl_subset_speed": {
+    "n": 35,
+    "mean_wall_s": 8.277117129734584,
+    "mean_prompt_tokens": 505.7142857142857,
+    "mean_gen_tokens": 82.0,
+    "prompt_tps": 199.10801185554348,
+    "gen_tps": 14.128172468612465
+  }
+}

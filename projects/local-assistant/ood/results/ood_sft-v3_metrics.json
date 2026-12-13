@@ -1,0 +1,94 @@
+{
+  "model": "/mnt/halo/checkpoints/la-qwen35-4b-v3-merged",
+  "n": 323,
+  "accuracy": 0.9256965944272446,
+  "per_language": {
+    "en": {
+      "n": 202,
+      "accuracy": 0.9257425742574258
+    },
+    "mix": {
+      "n": 58,
+      "accuracy": 0.9655172413793104
+    },
+    "zh": {
+      "n": 63,
+      "accuracy": 0.8888888888888888
+    }
+  },
+  "escalation": {
+    "n_items_with_tool": 68,
+    "tp": 25,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "mean_output_tokens": 39.89164086687307,
+  "per_category": {
+    "ask": {
+      "n": 33,
+      "accuracy": 0.9393939393939394,
+      "mean_output_tokens": 12.393939393939394
+    },
+    "confirm": {
+      "n": 42,
+      "accuracy": 0.9523809523809523,
+      "mean_output_tokens": 28.261904761904763
+    },
+    "escalate": {
+      "n": 25,
+      "accuracy": 1.0,
+      "mean_output_tokens": 30.08
+    },
+    "local_easy": {
+      "n": 42,
+      "accuracy": 1.0,
+      "mean_output_tokens": 17.476190476190474
+    },
+    "multistep": {
+      "n": 40,
+      "accuracy": 0.875,
+      "mean_output_tokens": 54.45
+    },
+    "no_tool": {
+      "n": 37,
+      "accuracy": 1.0,
+      "mean_output_tokens": 26.43243243243243
+    },
+    "parallel": {
+      "n": 34,
+      "accuracy": 0.7941176470588235,
+      "mean_output_tokens": 97.58823529411765
+    },
+    "personal": {
+      "n": 31,
+      "accuracy": 0.8064516129032258,
+      "mean_output_tokens": 47.96774193548387
+    },
+    "single": {
+      "n": 39,
+      "accuracy": 0.9487179487179487,
+      "mean_output_tokens": 47.23076923076923
+    }
+  },
+  "error_counts": {
+    "no_match": 18,
+    "wrong_count": 2,
+    "called_instead_of_asking": 2,
+    "acted_without_confirmation": 2
+  },
+  "gen_seconds": 5.504596471786499,
+  "total_seconds": 83.97030138969421,
+  "per_generator": {
+    "mistral": {
+      "n": 150,
+      "accuracy": 0.9266666666666666
+    },
+    "openai": {
+      "n": 173,
+      "accuracy": 0.9248554913294798
+    }
+  }
+}
