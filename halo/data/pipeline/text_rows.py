@@ -5,6 +5,8 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+import pyarrow as pa
+from tokenizers import Tokenizer
 from transformers import PreTrainedTokenizer
 
 from halo.data.chat_render import (
@@ -198,6 +200,29 @@ def build_chat_row_processor(
     return process_row
 
 
+def _finish_document(ids: list[int], max_length: int | None, eos_id: int | None) -> list[int]:
+    # Packing owns overflow. Without packing, reserve the last slot for EOS even at the cap.
+    if max_length is not None:
+        cap = max_length - int(eos_id is not None)
+        if len(ids) > cap:
+            ids = ids[:cap]
+    return ids if eos_id is None else ids + [eos_id]
+
+
+def tokenize_text_batch(
+    batch: dict[str, Any], *, backend: Tokenizer, text_field: str, max_length: int | None, eos_id: int | None
+) -> pa.Table:
+    """Encode independent documents without offsets. Empty input or an empty final sequence is a rejected row."""
+    texts = [text for text in batch.get(text_field, ()) if isinstance(text, str) and text]
+    rows = (
+        _finish_document(encoding.ids, max_length, eos_id)
+        for encoding in backend.encode_batch_fast(texts, add_special_tokens=False)
+    )
+    ids = pa.array([row for row in rows if row], type=pa.list_(pa.int32()))
+    mask = pa.ListArray.from_arrays(ids.offsets, pa.array(np.ones(len(ids.values), dtype=np.int8)))
+    return pa.table({"input_ids": ids, "attention_mask": mask})
+
+
 def build_text_row_processor(
     tokenizer: PreTrainedTokenizer,
     max_length: int,
@@ -208,21 +233,14 @@ def build_text_row_processor(
     """Row map for raw-text (pretraining) documents: a trailing EOS per document so packing keeps boundaries, the typed
     rejection row for empty text. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split``
     keeps it, ``bfd`` drops it)."""
-    eos_id = tokenizer.eos_token_id
+    eos_id = tokenizer.eos_token_id if append_eos else None
 
     def process_row(row: dict[str, Any]) -> dict[str, Any]:
         text = row.get(text_field)
         if not isinstance(text, str) or not text:
             return build_rejection_row()
         ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
-        add_eos = append_eos and eos_id is not None
-        # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
-        if truncate:
-            cap = max_length - 1 if add_eos else max_length
-            if len(ids) > cap:
-                ids = ids[:cap]
-        if add_eos:
-            ids = ids + [eos_id]
+        ids = _finish_document(ids, max_length if truncate else None, eos_id)
         return {"input_ids": ids, "attention_mask": [1] * len(ids)}
 
     return process_row

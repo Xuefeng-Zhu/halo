@@ -1,0 +1,123 @@
+"""Gemma's raw text batches must match the scalar document map, including rejection and packing boundaries."""
+
+import random
+import string
+
+import pytest
+from datasets import Dataset
+from tokenizers import normalizers
+from transformers import GemmaTokenizer
+
+from halo.data.pipeline.coordinated_map import coordinated_pack
+from halo.data.pipeline.rejected_rows import is_valid_example
+from halo.data.pipeline.text_rows import build_text_row_processor
+from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.tokenization import tokenize_dataset
+
+
+@pytest.fixture(autouse=True)
+def isolated_cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path))
+
+
+def _tokenizer(**kwargs):
+    pieces = ["<eos>", "<unk>", "<bos>", "<pad>", "<mask>", "▁", "▁a", "▁▁", "▁<", "▁</", ">▁</"]
+    pieces += list(string.ascii_letters + string.digits + string.punctuation + "\t\n中文é")
+    vocab = {piece: i for i, piece in enumerate(pieces)}
+    merges = [("▁", "a"), ("▁", "▁"), ("▁", "<"), ("▁<", "/"), (">", "▁</")]
+    return GemmaTokenizer(vocab=vocab, merges=merges, **kwargs)
+
+
+def _config(**kwargs):
+    return PreprocessingConfig(**{"model_name_or_path": "local", "mode": "text", "num_proc": 1, **kwargs})
+
+
+def _expected(dataset, tok, config):
+    process = build_text_row_processor(
+        tok, config.max_length, config.text_field, config.append_eos, truncate=not config.pack_sequences
+    )
+    return [row for doc in dataset if is_valid_example(row := process(doc))]
+
+
+@pytest.mark.parametrize("seed", [0, 17, 42])
+@pytest.mark.parametrize(
+    "pack,append,length", [(False, True, 1), (False, False, 7), (False, True, 13), (True, True, 9)]
+)
+def test_scalar_parity(seed, pack, append, length, monkeypatch):
+    rng = random.Random(seed)
+    texts = [None, "", " ", "a", "a a  a", "é 中\n文 💬", "▁▁", "> </", "x<eos> y", "\x00", "x" * 1025]
+    texts += ["".join(rng.choices("ab c !?\n▁\t中é🫠\\<>/", k=rng.randrange(1, 200))) for _ in range(129)]
+    ds = Dataset.from_dict({"body": texts, "labels": [[0]] * len(texts), "input_ids": [[42]] * len(texts)})
+    config = _config(text_field="body", max_length=length, pack_sequences=pack, append_eos=append)
+    tok = _tokenizer()
+    before = tok.backend_tokenizer.to_str()
+    expected = _expected(ds, tok, config)
+
+    def unexpected_filter(*args, **kwargs):
+        pytest.fail("The batched text map already rejected invalid documents")
+
+    monkeypatch.setattr("halo.data.preprocessed.tokenization.coordinated_filter", unexpected_filter)
+    out = tokenize_dataset(ds, tok, config)
+    assert out.to_list() == expected
+    assert out.features["input_ids"].feature.dtype == "int32"
+    assert out.features["attention_mask"].feature.dtype == "int8"
+    assert tok.backend_tokenizer.to_str() == before
+
+
+@pytest.mark.parametrize("strategy", ["bfd", "bfd_split", "wrapped"])
+def test_packing_after_rejected_batches(strategy):
+    tok = _tokenizer()
+    ds = Dataset.from_dict({"text": [None] * 128 + ["x", "long document" * 6, " ", "", "a a"] * 324})
+    config = _config(max_length=16, pack_sequences=True, packing_strategy=strategy)
+    reference = Dataset.from_list(_expected(ds, tok, config))
+    out = tokenize_dataset(ds, tok, config)
+    assert (
+        coordinated_pack(out, 16, strategy, num_proc=1).to_list()
+        == coordinated_pack(reference, 16, strategy, num_proc=1).to_list()
+    )
+
+
+def test_empty_worker_and_first_writer_batch():
+    ds = Dataset.from_dict({"text": [""] * 384 + ["a a", "abc", "x"] * 64})
+    config = _config(num_proc=2)
+    tok = _tokenizer()
+    assert tokenize_dataset(ds, tok, config).to_list() == _expected(ds, tok, config)
+
+
+def test_missing_eos_and_normalized_empty(caplog):
+    tok = _tokenizer()
+    tok.eos_token = None
+    tok.backend_tokenizer.normalizer = normalizers.Strip()
+    ds = Dataset.from_dict({"text": [" ", "", None, "abc"]})
+    out = tokenize_dataset(ds, tok, _config())
+    assert out.to_list() == _expected(ds, tok, _config())
+    assert "Filtered out 3/4" in caplog.text
+
+
+@pytest.mark.parametrize("values", [[None, ""], [12, 34]])
+def test_all_rejected(values):
+    with pytest.raises(ValueError, match="Every example in the 'train' split was dropped"):
+        tokenize_dataset(Dataset.from_dict({"text": values}), _tokenizer(), _config())
+
+
+def test_cache_keys_and_stateful_fallback():
+    ds = Dataset.from_dict({"text": ["a a a", "<eos>"]})
+    tok = _tokenizer()
+    for config in [_config(), _config(append_eos=False), _config(max_length=2), _config(pack_sequences=True)]:
+        assert tokenize_dataset(ds, tok, config).to_list() == _expected(ds, tok, config)
+    tok.backend_tokenizer.normalizer = normalizers.Lowercase()
+    assert tokenize_dataset(ds, tok, _config()).to_list() == _expected(ds, tok, _config())
+    tok.backend_tokenizer.enable_truncation(1)
+    tok.backend_tokenizer.enable_padding(length=20)
+    assert tokenize_dataset(ds, tok, _config()).to_list() == _expected(ds, tok, _config())
+    tok.split_special_tokens = True
+    assert tokenize_dataset(ds, tok, _config()).to_list() == _expected(ds, tok, _config())
+
+
+def test_subclass_keeps_custom_call():
+    class CustomGemma(GemmaTokenizer):
+        def __call__(self, *args, **kwargs):
+            return {"input_ids": [7]}
+
+    out = tokenize_dataset(Dataset.from_dict({"text": ["abc"]}), CustomGemma(), _config(append_eos=False))
+    assert out[0]["input_ids"] == [7]

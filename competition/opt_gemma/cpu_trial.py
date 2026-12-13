@@ -1,0 +1,111 @@
+"""One supplemental CPU trial from the current checkout. Run each side in a new process with a fresh dataset cache."""
+
+import argparse
+import cProfile
+import json
+import logging
+import platform
+import pstats
+import resource
+import subprocess
+import sys
+import tempfile
+import time
+from importlib.metadata import version
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd()))
+
+from halo.data.pipeline.coordinated_map import coordinated_pack, scratch_dataset_maps  # noqa: E402
+from halo.data.preprocessed.prepare_dataset_tool import (  # noqa: E402
+    PrepareDatasetArguments,
+    PreprocessingConfig,
+    load_input_dataset,
+    load_tokenizer,
+    require_declared_columns,
+)
+from halo.data.preprocessed.tokenization import tokenize_dataset  # noqa: E402
+from scripts.benchmarks.reference.preparation import OperationClock, digest_rows, file_sha256  # noqa: E402
+
+
+def peak_mib() -> float:
+    units = 1024 * 1024 if sys.platform == "darwin" else 1024
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / units, 2)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("sample", type=Path)
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--rows", type=int)
+    args = parser.parse_args()
+    config = PreprocessingConfig(
+        model_name_or_path=str(args.model),
+        mode="text",
+        pack_sequences=True,
+        packing_strategy="bfd",
+        max_length=4096,
+        num_proc=args.workers,
+    )
+    clock = OperationClock()
+    logger = logging.getLogger("halo")
+    logger.setLevel(logging.INFO)
+    logger.addHandler(clock)
+    result = {
+        "supplemental": True,
+        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "python": platform.python_version(),
+        "versions": {
+            key: version(key) for key in ("torch", "transformers", "tokenizers", "datasets", "pyarrow", "trl")
+        },
+        "workers": args.workers,
+        "sample_sha256": file_sha256(args.sample),
+        "tokenizer_sha256": file_sha256(args.model / "tokenizer.json"),
+    }
+    profiler = cProfile.Profile() if args.profile else None
+    with tempfile.TemporaryDirectory() as tmp:
+        source = PrepareDatasetArguments(input=str(args.sample), output=f"{tmp}/out")
+        if profiler:
+            profiler.enable()
+        start = time.perf_counter()
+        tokenizer = load_tokenizer(config)
+        dataset = load_input_dataset(source)
+        require_declared_columns(dataset, config, source.input)
+        rows = dataset["train"]
+        if args.rows:
+            rows = rows.select(range(args.rows))
+        loaded = time.perf_counter()
+        with scratch_dataset_maps(f"{tmp}/maps"):
+            tokens = tokenize_dataset(rows, tokenizer, config)
+            end = time.perf_counter()
+            if profiler:
+                profiler.disable()
+            result.update(
+                input_rows=len(rows),
+                load_s=loaded - start,
+                elapsed_s=end - start,
+                peak_parent_mib=peak_mib(),
+                operations_s={op: finish - begin for op, begin, finish in clock.spans},
+            )
+            for label, columns in (("ids", ["input_ids"]), ("with_masks", ["input_ids", "attention_mask"])):
+                digest = digest_rows(tokens, columns)
+                result[label] = digest["content_sha256"]
+            result.update(tokens=digest["tokens"], rows=len(tokens), tokens_s=digest["tokens"] / (end - start))
+            packed = coordinated_pack(tokens, config.max_length, config.packing_strategy, num_proc=args.workers)
+            check = digest_rows(packed, ["input_ids", "seq_lengths"])
+            result.update(packed=check["content_sha256"], packed_rows=len(packed), packed_tokens=check["tokens"])
+    if profiler:
+        stats = pstats.Stats(profiler).strip_dirs()
+        result["profile_self_s"] = [
+            [f"{path}:{line} {fn}", calls, own, total]
+            for (path, line, fn), (_, calls, own, total, _) in sorted(
+                stats.stats.items(), key=lambda item: -item[1][2]
+            )[:15]
+        ]
+    sys.stdout.write(json.dumps(result, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

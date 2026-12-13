@@ -6,11 +6,11 @@ from collections.abc import Callable
 from typing import Any
 
 import torch
-from datasets import Dataset, Features
+from datasets import Dataset, Features, List, Value
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
-from transformers import AutoConfig, PreTrainedTokenizer
+from transformers import AutoConfig, GemmaTokenizer, PreTrainedTokenizer
 
 from halo.data.chat_render import warn_if_reply_misses_generation_prompt
 from halo.data.completion_spans import (
@@ -24,7 +24,12 @@ from halo.data.completion_spans import (
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
 from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
-from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
+from halo.data.pipeline.text_rows import (
+    build_chat_row_processor,
+    build_text_row_processor,
+    text_render_kwargs,
+    tokenize_text_batch,
+)
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
@@ -112,15 +117,17 @@ def _drop_rejected_rows(
     stage: str,
     cause: str,
     context: str,
+    filtered_from: int | None = None,
 ) -> Dataset:
     """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
-    original_len = len(tokenized)
-    tokenized = coordinated_filter(
-        tokenized,
-        is_valid_example,
-        desc=f"filtering {split_name}",
-        num_proc=resolve_map_num_proc(config.num_proc),
-    )
+    original_len = len(tokenized) if filtered_from is None else filtered_from
+    if filtered_from is None:
+        tokenized = coordinated_filter(
+            tokenized,
+            is_valid_example,
+            desc=f"filtering {split_name}",
+            num_proc=resolve_map_num_proc(config.num_proc),
+        )
     filtered_len = len(tokenized)
 
     if original_len > 0 and filtered_len == 0:
@@ -215,6 +222,20 @@ def _bake_labels(
     )
 
 
+def _uses_text_batches(config: PreprocessingConfig, tokenizer: PreTrainedTokenizer) -> bool:
+    """Only the stock Gemma call with no per-call state to reset can go straight to its Rust encoder."""
+    if config.mode != "text" or type(tokenizer) is not GemmaTokenizer or config.train_on_completions_only:
+        return False
+    backend = tokenizer.backend_tokenizer
+    return (
+        not tokenizer.split_special_tokens
+        and not backend.encode_special_tokens
+        and backend.padding is None
+        and backend.truncation is None
+        and not getattr(backend.model, "dropout", None)
+    )
+
+
 def tokenize_dataset(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizer,
@@ -232,19 +253,41 @@ def tokenize_dataset(
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
+    batched = _uses_text_batches(config, tokenizer) and dataset.format["type"] is None
+    options = {}
+    if batched:
+        logger.info("Encoding raw text in Gemma batches without offsets")
+        options = {
+            "batched": True,
+            "batch_size": 64,
+            "features": Features({"input_ids": List(Value("int32")), "attention_mask": List(Value("int8"))}),
+            "fn_kwargs": {
+                "backend": tokenizer.backend_tokenizer,
+                "text_field": config.text_field,
+                "max_length": None if config.pack_sequences else config.max_length,
+                "eos_id": tokenizer.eos_token_id if config.append_eos else None,
+            },
+            # The Rust object alone has no tokenizer identity in the coordinated map key.
+            "cache_key_extras": {"tokenizer": tokenizer},
+        }
+    elif config.mode == "text" and getattr(tokenizer, "split_special_tokens", False):
+        # This call option does not survive a backend serialization.
+        options["cache_key_extras"] = {"split_special_tokens": True}
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
+        tokenize_text_batch if batched else _row_processor(config, tokenizer, eos_token_ids),
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
+        **options,
     )
     tokenized = _drop_rejected_rows(
         tokenized,
         config,
         split_name,
         stage="tokenization",
+        filtered_from=len(dataset) if batched else None,
         cause=(
             "a wrong field name (check conversation_field / text_field) or an "
             "assistant_message_template that does not match the rendered assistant turn"
