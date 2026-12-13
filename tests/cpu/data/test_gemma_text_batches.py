@@ -12,7 +12,7 @@ from transformers import GemmaTokenizer
 
 from halo.data.pipeline.coordinated_map import coordinated_pack
 from halo.data.pipeline.rejected_rows import is_valid_example
-from halo.data.pipeline.text_rows import build_document_encoder, build_text_row_processor
+from halo.data.pipeline.text_rows import build_document_encoder, build_text_row_processor, tokenize_text_batch
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset
 
@@ -155,3 +155,21 @@ def test_unsafe_boundary_keeps_original(reason):
     else:
         backend.model.continuing_subword_prefix = "##"
     assert build_document_encoder(backend) is backend
+
+
+def test_oversized_document_runs_alone_without_changing_order(monkeypatch):
+    monkeypatch.setattr("halo.data.pipeline.text_rows._DOCUMENT_BATCH_CHARS", 5)
+    tok = _tokenizer()
+    texts = ["a", "a a", "", None, "a long document", "c", "a", "a a", "b"]
+    groups = []
+
+    class RecordingEncoder:
+        def encode_batch_fast(self, documents, **kwargs):
+            groups.append(documents)
+            return tok.backend_tokenizer.encode_batch_fast(documents, **kwargs)
+
+    result = tokenize_text_batch(
+        {"text": texts}, backend=RecordingEncoder(), text_field="text", max_length=3, eos_id=0
+    )
+    assert groups == [["a", "a a"], ["a long document"], ["c", "a", "a a"], ["b"]]
+    assert result.to_pylist() == _expected(Dataset.from_dict({"text": texts}), tok, _config(max_length=3))

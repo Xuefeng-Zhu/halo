@@ -4,7 +4,7 @@ import copy
 import functools
 import re
 import string
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import numpy as np
@@ -30,6 +30,8 @@ from halo.data.pipeline.rejected_rows import build_rejection_row
 from halo.data.token_alignment import ALIGNED_ROW_COLUMNS, tokenize_aligned_training_conversation
 from halo.models.introspection.context_window import is_bounded_length
 
+# Limit the untruncated encodings held by a worker. An oversized document runs alone.
+_DOCUMENT_BATCH_CHARS = 1 << 20
 _BOUNDARY_LEFT = string.ascii_letters + string.digits + ",.;:!?\n"
 _BOUNDARY_PATTERN = f"[{re.escape(_BOUNDARY_LEFT)}]"
 
@@ -243,18 +245,33 @@ def build_document_encoder(backend: Tokenizer) -> Tokenizer:
     return encoder
 
 
+def _document_groups(values: list[Any]) -> Iterator[list[str]]:
+    texts, chars = [], 0
+    for text in values:
+        if not isinstance(text, str) or not text:
+            continue
+        if texts and chars + len(text) > _DOCUMENT_BATCH_CHARS:
+            yield texts
+            texts, chars = [], 0
+        texts.append(text)
+        chars += len(text)
+    yield texts
+
+
 def tokenize_text_batch(
     batch: dict[str, Any], *, backend: Tokenizer, text_field: str, max_length: int | None, eos_id: int | None
 ) -> pa.Table:
     """Encode independent documents without offsets. Empty input or an empty final sequence is a rejected row."""
-    texts = [text for text in batch.get(text_field, ()) if isinstance(text, str) and text]
-    rows = (
-        _finish_document(encoding.ids, max_length, eos_id)
-        for encoding in backend.encode_batch_fast(texts, add_special_tokens=False)
-    )
-    ids = pa.array([row for row in rows if row], type=pa.list_(pa.int32()))
-    mask = pa.ListArray.from_arrays(ids.offsets, pa.array(np.ones(len(ids.values), dtype=np.int8)))
-    return pa.table({"input_ids": ids, "attention_mask": mask})
+    tables = []
+    for texts in _document_groups(batch.get(text_field, [])):
+        rows = (
+            _finish_document(encoding.ids, max_length, eos_id)
+            for encoding in backend.encode_batch_fast(texts, add_special_tokens=False)
+        )
+        ids = pa.array([row for row in rows if row], type=pa.list_(pa.int32()))
+        mask = pa.ListArray.from_arrays(ids.offsets, pa.array(np.ones(len(ids.values), dtype=np.int8)))
+        tables.append(pa.table({"input_ids": ids, "attention_mask": mask}))
+    return pa.concat_tables(tables)
 
 
 def build_text_row_processor(
