@@ -16,6 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
 
+from tokenizers import pre_tokenizers  # noqa: E402
+
 from halo.data.pipeline import text_rows  # noqa: E402
 from halo.data.pipeline.coordinated_map import (  # noqa: E402
     coordinated_filter,
@@ -65,7 +67,9 @@ def main() -> None:
     parser.add_argument("sample", type=Path)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--profile", action="store_true")
-    parser.add_argument("--split-only", action="store_true")
+    ablation = parser.add_mutually_exclusive_group()
+    ablation.add_argument("--split-only", action="store_true")
+    ablation.add_argument("--batch-only", action="store_true")
     parser.add_argument("--rows", type=int)
     args = parser.parse_args()
     config = PreprocessingConfig(
@@ -93,6 +97,8 @@ def main() -> None:
         "sample_sha256": file_sha256(args.sample),
         "tokenizer_sha256": file_sha256(args.model / "tokenizer.json"),
     }
+    if args.batch_only:
+        result["batch_only"] = True
     profiler = cProfile.Profile() if args.profile else None
     with tempfile.TemporaryDirectory() as tmp:
         source = PrepareDatasetArguments(input=str(args.sample), output=f"{tmp}/out")
@@ -107,6 +113,13 @@ def main() -> None:
             rows = rows.select(range(args.rows))
         loaded = time.perf_counter()
         with scratch_dataset_maps(f"{tmp}/maps"):
+            if args.batch_only:
+                # One identical pre-tokenization pass. The wrapper leaves the segments intact and
+                # puts the pre-tokenizer outside the splitter's eligibility check.
+                backend = tokenizer.backend_tokenizer
+                backend.pre_tokenizer = pre_tokenizers.Sequence([backend.pre_tokenizer])
+                if text_rows.build_document_encoder(backend) is not backend:
+                    raise ValueError("The batch-only ablation requires an unsplit encoder")
             run = split_only if args.split_only else tokenize_dataset
             tokens = run(rows, tokenizer, config)
             end = time.perf_counter()
