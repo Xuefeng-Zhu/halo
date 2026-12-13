@@ -17,9 +17,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path.cwd()))
 
 from halo.data.pipeline.coordinated_map import (  # noqa: E402
+    coordinated_filter,
     coordinated_pack,
     scratch_dataset_maps,
 )
+from halo.data.pipeline.rejected_rows import is_valid_example  # noqa: E402
 from halo.data.preprocessed.prepare_dataset_tool import (  # noqa: E402
     PrepareDatasetArguments,
     PreprocessingConfig,
@@ -43,6 +45,9 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--rows", type=int)
+    parser.add_argument(
+        "--separate-filter", action="store_true", help="Time a second validity pass on all-valid input"
+    )
     args = parser.parse_args()
     config = PreprocessingConfig(
         model_name_or_path=str(args.model),
@@ -68,6 +73,8 @@ def main() -> None:
         "sample_sha256": file_sha256(args.sample),
         "tokenizer_sha256": file_sha256(args.model / "tokenizer.json"),
     }
+    if args.separate_filter:
+        result["separate_filter"] = True
     profiler = cProfile.Profile() if args.profile else None
     with tempfile.TemporaryDirectory() as tmp:
         source = PrepareDatasetArguments(input=str(args.sample), output=f"{tmp}/out")
@@ -83,6 +90,11 @@ def main() -> None:
         loaded = time.perf_counter()
         with scratch_dataset_maps(f"{tmp}/maps"):
             tokens = tokenize_dataset(rows, tokenizer, config)
+            if args.separate_filter:
+                # Every document must reach this pass to measure what the separate filter would cost.
+                if len(rows) != len(tokens):
+                    raise ValueError("The filter ablation requires a corpus with no rejected documents")
+                tokens = coordinated_filter(tokens, is_valid_example, desc="filtering train", num_proc=args.workers)
             end = time.perf_counter()
             if profiler:
                 profiler.disable()

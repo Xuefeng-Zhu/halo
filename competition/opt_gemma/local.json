@@ -1,0 +1,2297 @@
+{
+  "scope": "Local CPU diagnostics. No scored result. All timing and RSS values come from the supplemental harness.",
+  "host": "Apple M2, Darwin 25.6 arm64, 8 GiB, 8 CPU cores. Each timed worker used OMP_NUM_THREADS=1, TOKENIZERS_PARALLELISM=false and RAYON_NUM_THREADS=1. No affinity pin.",
+  "tokenizer": {
+    "id": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  },
+  "sample": {
+    "repo": "HuggingFaceFW/fineweb-edu",
+    "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "file": "sample/10BT/000_00000.parquet",
+    "rows": 100000,
+    "columns": [
+      "id",
+      "text"
+    ],
+    "file_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+    "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
+  },
+  "measurements": {
+    "time": "Seconds from tokenizer load through tokenize_dataset. BFD packing at 4096 follows the timer.",
+    "memory": "Parent high-water RSS in MiB at clock stop, including imports. Child memory excluded.",
+    "profile": "Top 15 entries ordered by self seconds, with name, calls, self seconds and cumulative seconds.",
+    "hash": "ids hashes ordered input_ids. with_masks adds attention_mask. packed hashes packed input_ids and seq_lengths. All use the reference digest function.",
+    "replay": "release-workers and smoke-checks ran with the pinned replay dependencies. They are parity checks only. Local CPU setup used boto3 1.44.23 with botocore 1.43.117. The replay environment resolved this by installing boto3 1.43.117. The raw text path makes no S3 calls.",
+    "pilots": "Original development pilots are exploratory. A commit on a pilot is the checked-out parent, which can have local edits. In particular first-A and warm-combined include uncommitted changes.",
+    "controls": "final-* and bounded denote the discarded splitter. ctrl-batch and full-nosplit use one original pre-tokenizer in a Sequence to skip splitting. The candidate uses the unchanged tokenizer directly. Filtered runs deliberately repeat the scalar validity pass on all-valid inputs."
+  },
+  "reference_preflight_last_lines": {
+    "measure-base.txt": "AttributeError: module 'os' has no attribute 'sched_getaffinity'",
+    "measure-candidate.txt": "AttributeError: module 'os' has no attribute 'sched_getaffinity'",
+    "production-reference.log": "AttributeError: module 'os' has no attribute 'sched_getaffinity'",
+    "data-processing.preflight": "AttributeError: module 'os' has no attribute 'sched_getaffinity'",
+    "ep2-sh.log": "gemma4-26b-a4b-sft-ep2 trains on 2 GPUs and this process sees 0: run it on a GPU node, with CUDA_VISIBLE_DEVICES naming at least 2 free GPUs"
+  },
+  "supplemental_medians": {
+    "serial_10k": {
+      "base": {
+        "elapsed_s": 22.139418583363295,
+        "tokens_s": 464490.56289705785,
+        "peak_parent_mib": 907.52
+      },
+      "variant": {
+        "elapsed_s": 11.74146074987948,
+        "tokens_s": 875832.3362879321,
+        "peak_parent_mib": 1010.14
+      },
+      "ratio": 1.8855761693527395,
+      "diagnostic_margin": 0.3626006000149507
+    },
+    "extra_filter_vs_base": {
+      "base": {
+        "elapsed_s": 22.139418583363295,
+        "tokens_s": 464490.56289705785,
+        "peak_parent_mib": 907.52
+      },
+      "variant": {
+        "elapsed_s": 14.781233875080943,
+        "tokens_s": 695716.6828499077,
+        "peak_parent_mib": 1022.66
+      },
+      "ratio": 1.4978058510181078,
+      "diagnostic_margin": 0.21182860660654076
+    },
+    "candidate_vs_extra_filter": {
+      "base": {
+        "elapsed_s": 14.781233875080943,
+        "tokens_s": 695716.6828499077,
+        "peak_parent_mib": 1022.66
+      },
+      "variant": {
+        "elapsed_s": 11.74146074987948,
+        "tokens_s": 875832.3362879321,
+        "peak_parent_mib": 1010.14
+      },
+      "ratio": 1.2588922443259596,
+      "diagnostic_margin": 0.20680739481185262
+    }
+  },
+  "tiny_model": {
+    "method": "Equal per-step losses asserted on both streams, recorded once. Two microbatches per optimizer update. See tests/cpu/data/test_gemma_text_batches.py.",
+    "curves": [
+      {
+        "seed": 11,
+        "dtype": "float32",
+        "checkpoint": false,
+        "matching_loss_curve": [
+          4.798239231109619,
+          4.749399900436401,
+          4.620790481567383,
+          4.5711829662323,
+          4.5107831954956055,
+          4.4522480964660645,
+          4.416977167129517,
+          4.353670835494995,
+          4.331407308578491,
+          4.270973443984985,
+          4.254215955734253,
+          4.1883180141448975,
+          4.179941892623901,
+          4.105511426925659,
+          4.111725807189941,
+          4.023992657661438
+        ]
+      },
+      {
+        "seed": 11,
+        "dtype": "bfloat16",
+        "checkpoint": false,
+        "matching_loss_curve": [
+          4.799071550369263,
+          4.752949476242065,
+          4.624754905700684,
+          4.570988655090332,
+          4.51273775100708,
+          4.4573705196380615,
+          4.419239044189453,
+          4.353965997695923,
+          4.338926792144775,
+          4.272172927856445,
+          4.261165618896484,
+          4.190884113311768,
+          4.191326141357422,
+          4.112947463989258,
+          4.127851724624634,
+          4.0344109535217285
+        ]
+      },
+      {
+        "seed": 23,
+        "dtype": "float32",
+        "checkpoint": true,
+        "matching_loss_curve": [
+          4.815782308578491,
+          4.889812231063843,
+          4.689526319503784,
+          4.664927959442139,
+          4.566737174987793,
+          4.559014081954956,
+          4.487500429153442,
+          4.462117910385132,
+          4.415907859802246,
+          4.377546072006226,
+          4.350092172622681,
+          4.311768531799316,
+          4.291067361831665,
+          4.238272428512573,
+          4.2257091999053955,
+          4.170565605163574
+        ]
+      },
+      {
+        "seed": 23,
+        "dtype": "bfloat16",
+        "checkpoint": true,
+        "matching_loss_curve": [
+          4.8158910274505615,
+          4.889861822128296,
+          4.694305658340454,
+          4.6653149127960205,
+          4.565247535705566,
+          4.5700883865356445,
+          4.484671354293823,
+          4.4685959815979,
+          4.419516563415527,
+          4.387677907943726,
+          4.35353946685791,
+          4.314553260803223,
+          4.294172763824463,
+          4.247507572174072,
+          4.235234498977661,
+          4.179454803466797
+        ]
+      }
+    ]
+  },
+  "series": {
+    "candidate_10k": [
+      "release-base1",
+      "release-candidate1",
+      "release-candidate2",
+      "release-base2",
+      "release-base3",
+      "release-candidate3"
+    ],
+    "candidate_full": [
+      "full-base",
+      "full-candidate"
+    ],
+    "candidate_separate_filter": [
+      "filtered1",
+      "filtered2",
+      "filtered3"
+    ],
+    "profiles": [
+      "profile-base",
+      "profile-candidate",
+      "profile-bounded",
+      "profile-combo"
+    ],
+    "multiprocessing_check": [
+      "early-base",
+      "real-workers",
+      "release-workers"
+    ],
+    "replay_smoke_check": [
+      "smoke-base",
+      "smoke-candidate"
+    ],
+    "original_pilots": [
+      "first-A",
+      "warm-base",
+      "warm-batch",
+      "warm-combined"
+    ],
+    "development_matrix": [
+      "m1-base",
+      "m1-batch",
+      "m1-split",
+      "m1-combo",
+      "m2-combo",
+      "m2-split",
+      "m2-batch",
+      "m2-base",
+      "m3-batch",
+      "m3-base",
+      "m3-combo",
+      "m3-split"
+    ],
+    "rejected_splitter_10k": [
+      "final-base1",
+      "final-bounded1",
+      "final-bounded2",
+      "final-base2",
+      "final-base3",
+      "final-bounded3"
+    ],
+    "splitter_controls": [
+      "ctrl-batch1",
+      "ctrl-both1",
+      "ctrl-both2",
+      "ctrl-batch2",
+      "ctrl-batch3",
+      "ctrl-both3"
+    ],
+    "earlier_full_variants": [
+      "full-combo",
+      "full-bounded",
+      "full-nosplit"
+    ]
+  },
+  "runs": {
+    "release-base1": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 22.139418583363295,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.8440175410360098,
+      "operations_s": {
+        "filter operation (filtering train)": 3.707482099533081,
+        "map operation (tokenizing train)": 15.746654272079468
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 907.52,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 464490.56289705785,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "release-candidate1": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 13.320425708312541,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.4143296252004802,
+      "operations_s": {
+        "map operation (tokenizing train)": 11.737916946411133
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 918.94,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 772013.6897413575,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "release-candidate2": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 11.74146074987948,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.402136833872646,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.978708982467651
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1010.14,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 875832.3362879321,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "release-base2": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 24.582151249982417,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.7388262497261167,
+      "operations_s": {
+        "filter operation (filtering train)": 4.0387678146362305,
+        "map operation (tokenizing train)": 18.03253197669983
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 863.78,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 418334.0544700031,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "release-base3": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 20.46289133420214,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.1534025417640805,
+      "operations_s": {
+        "filter operation (filtering train)": 3.62955904006958,
+        "map operation (tokenizing train)": 15.00152587890625
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1146.67,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 502546.3328738808,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "release-candidate3": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 10.877569415606558,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.1861459575593472,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.533618927001953
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1180.98,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 945390.5194340298,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "full-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 201.05147604178637,
+      "ids": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
+      "input_rows": 100000,
+      "load_s": 3.911028292030096,
+      "operations_s": {
+        "filter operation (filtering train)": 49.6268048286438,
+        "map operation (tokenizing train)": 146.6553132534027
+      },
+      "packed": "b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+      "packed_rows": 22159,
+      "packed_tokens": 90458604,
+      "peak_parent_mib": 995.89,
+      "python": "3.12.13",
+      "rows": 100000,
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 103527061,
+      "tokens_s": 514928.1320296451,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "911411887189a64c1ebb05a9f724e206b3828c6823ed877a4157cfd9ba345cd7",
+      "workers": 1
+    },
+    "full-candidate": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 103.81605554092675,
+      "ids": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
+      "input_rows": 100000,
+      "load_s": 3.415016375016421,
+      "operations_s": {
+        "map operation (tokenizing train)": 100.12049317359924
+      },
+      "packed": "b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+      "packed_rows": 22159,
+      "packed_tokens": 90458604,
+      "peak_parent_mib": 1069.34,
+      "python": "3.12.13",
+      "rows": 100000,
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 103527061,
+      "tokens_s": 997216.2827857313,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "911411887189a64c1ebb05a9f724e206b3828c6823ed877a4157cfd9ba345cd7",
+      "workers": 1
+    },
+    "filtered1": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 14.529985459055752,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3853440419770777,
+      "operations_s": {
+        "filter operation (filtering train)": 3.82519793510437,
+        "map operation (tokenizing train)": 9.12937593460083
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1022.66,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "separate_filter": true,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 707746.8197733688,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "filtered2": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 15.144461332820356,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.223949166946113,
+      "operations_s": {
+        "filter operation (filtering train)": 3.7652029991149902,
+        "map operation (tokenizing train)": 9.992117881774902
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1086.66,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "separate_filter": true,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 679030.490025682,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "filtered3": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 14.781233875080943,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.598376415669918,
+      "operations_s": {
+        "filter operation (filtering train)": 3.913839101791382,
+        "map operation (tokenizing train)": 9.068614959716797
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 931.8,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "separate_filter": true,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 695716.6828499077,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "profile-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 14.900308874901384,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.3751319581642747,
+      "operations_s": {
+        "filter operation (filtering train)": 0.8880159854888916,
+        "map operation (tokenizing train)": 11.777573823928833
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 953.39,
+      "profile_self_s": [
+        [
+          "~:0 <method 'encode_batch' of 'tokenizers.Tokenizer' objects>",
+          2000,
+          2.298422505,
+          2.298422505
+        ],
+        [
+          "pickle.py:532 save",
+          2070144,
+          2.041019598,
+          8.746717916
+        ],
+        [
+          "pickle.py:869 save_str",
+          1292581,
+          0.89260289,
+          1.699458557
+        ],
+        [
+          "formatting.py:146 extract_column",
+          2004,
+          0.8709539430000001,
+          0.8709539430000001
+        ],
+        [
+          "~:0 <built-in method builtins.id>",
+          3619930,
+          0.716190435,
+          0.716190435
+        ],
+        [
+          "decoder.py:344 raw_decode",
+          23,
+          0.67280846,
+          0.67280846
+        ],
+        [
+          "_dill.py:376 save",
+          2070144,
+          0.5549647910000001,
+          8.746757125
+        ],
+        [
+          "_dill.py:32 save",
+          2070144,
+          0.5427780720000001,
+          8.746801000000001
+        ],
+        [
+          "pickle.py:892 save_tuple",
+          514977,
+          0.480481186,
+          8.743188585
+        ],
+        [
+          "pickle.py:235 write",
+          2587097,
+          0.377017584,
+          0.61314442
+        ],
+        [
+          "tokenization_utils_tokenizers.py:104 convert_to_native_format",
+          1,
+          0.370375858,
+          0.662212542
+        ],
+        [
+          "pickle.py:211 commit_frame",
+          2070179,
+          0.36368920400000004,
+          0.534892063
+        ],
+        [
+          "encoder.py:205 iterencode",
+          26,
+          0.34771954400000005,
+          0.347723169
+        ],
+        [
+          "pickle.py:488 memoize",
+          515112,
+          0.32922640200000003,
+          0.7258861900000001
+        ],
+        [
+          "~:0 <method 'get' of 'dict' objects>",
+          2096914,
+          0.27848683700000004,
+          0.27848683700000004
+        ]
+      ],
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 144874.04376134364,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "profile-candidate": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 5.027536124922335,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 2.0026052086614072,
+      "operations_s": {
+        "map operation (tokenizing train)": 2.7129158973693848
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 683.3,
+      "profile_self_s": [
+        [
+          "~:0 <method 'encode_batch_fast' of 'tokenizers.Tokenizer' objects>",
+          32,
+          2.29555321,
+          2.29555321
+        ],
+        [
+          "decoder.py:344 raw_decode",
+          17,
+          0.5333357080000001,
+          0.5333357080000001
+        ],
+        [
+          "tokenization_utils_tokenizers.py:104 convert_to_native_format",
+          1,
+          0.49788542,
+          0.927705167
+        ],
+        [
+          "tokenization_gemma.py:59 __init__",
+          1,
+          0.286878126,
+          0.29202516700000003
+        ],
+        [
+          "~:0 <method 'to_str' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.277822208,
+          0.277822208
+        ],
+        [
+          "~:0 <method '__reduce_ex__' of 'object' objects>",
+          171,
+          0.186654751,
+          0.187124501
+        ],
+        [
+          "parquet.py:185 _generate_tables",
+          2,
+          0.14454687600000002,
+          0.146088
+        ],
+        [
+          "~:0 <method 'read' of '_io.TextIOWrapper' objects>",
+          17,
+          0.13131620900000002,
+          0.205057083
+        ],
+        [
+          "~:0 <built-in method _codecs.utf_8_decode>",
+          20,
+          0.07369795800000001,
+          0.07369795800000001
+        ],
+        [
+          "text_rows.py:228 tokenize_text_batch",
+          32,
+          0.07353011500000001,
+          2.423418374
+        ],
+        [
+          "~:0 <method 'write' of '_io.BufferedWriter' objects>",
+          437,
+          0.06185629300000001,
+          0.06185629300000001
+        ],
+        [
+          "tokenization_utils_base.py:1526 from_pretrained",
+          1,
+          0.034713457,
+          1.651028833
+        ],
+        [
+          "text_rows.py:234 <genexpr>",
+          2032,
+          0.034212128,
+          0.038301297000000005
+        ],
+        [
+          "~:0 <built-in method builtins.isinstance>",
+          537209,
+          0.033809005,
+          0.03726418
+        ],
+        [
+          "~:0 <built-in method from_str>",
+          1,
+          0.033640875,
+          0.033640875
+        ]
+      ],
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 429368.96848918154,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "profile-bounded": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 3.9384664995595813,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.3750226655974984,
+      "operations_s": {
+        "map operation (tokenizing train)": 1.6847302913665771
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 1078.36,
+      "profile_self_s": [
+        [
+          "~:0 <method 'encode_batch_fast' of 'tokenizers.Tokenizer' objects>",
+          32,
+          1.4508512500000001,
+          1.4508512500000001
+        ],
+        [
+          "~:0 <method '__setstate__' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.43559183300000004,
+          0.43559183300000004
+        ],
+        [
+          "decoder.py:344 raw_decode",
+          17,
+          0.412136375,
+          0.412136375
+        ],
+        [
+          "tokenization_utils_tokenizers.py:104 convert_to_native_format",
+          1,
+          0.327794168,
+          0.6259906660000001
+        ],
+        [
+          "~:0 <method '__reduce_ex__' of 'object' objects>",
+          172,
+          0.24164447100000003,
+          0.241890133
+        ],
+        [
+          "tokenization_gemma.py:59 __init__",
+          1,
+          0.20325179100000001,
+          0.20494704100000002
+        ],
+        [
+          "~:0 <method 'read' of '_io.TextIOWrapper' objects>",
+          17,
+          0.154319791,
+          0.210180999
+        ],
+        [
+          "~:0 <method 'to_str' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.136403667,
+          0.136403667
+        ],
+        [
+          "~:0 <method 'get_vocab' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.065327833,
+          0.065327833
+        ],
+        [
+          "parquet.py:185 _generate_tables",
+          2,
+          0.062217667000000004,
+          0.062490625
+        ],
+        [
+          "~:0 <built-in method _codecs.utf_8_decode>",
+          20,
+          0.055853207,
+          0.055853207
+        ],
+        [
+          "text_rows.py:261 tokenize_text_batch",
+          32,
+          0.044726296000000006,
+          1.5294216660000002
+        ],
+        [
+          "~:0 <method 'search' of 're.Pattern' objects>",
+          262150,
+          0.043392205,
+          0.043392205
+        ],
+        [
+          "~:0 <built-in method builtins.isinstance>",
+          537227,
+          0.031659184,
+          0.033650148000000005
+        ],
+        [
+          "~:0 <method 'write' of '_io.BufferedWriter' objects>",
+          437,
+          0.027195968,
+          0.027195968
+        ]
+      ],
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 548098.6064605076,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "profile-combo": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 4.32920700032264,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.4754651673138142,
+      "operations_s": {
+        "map operation (tokenizing train)": 1.8867483139038086
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 1034.88,
+      "profile_self_s": [
+        [
+          "~:0 <method 'encode_batch_fast' of 'tokenizers.Tokenizer' objects>",
+          32,
+          1.677509705,
+          1.677509705
+        ],
+        [
+          "~:0 <method '__setstate__' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.48741270800000003,
+          0.48741270800000003
+        ],
+        [
+          "decoder.py:344 raw_decode",
+          17,
+          0.48221400000000003,
+          0.48221400000000003
+        ],
+        [
+          "tokenization_utils_tokenizers.py:104 convert_to_native_format",
+          1,
+          0.39115143700000005,
+          0.7328685
+        ],
+        [
+          "~:0 <method '__reduce_ex__' of 'object' objects>",
+          172,
+          0.25531980400000004,
+          0.25558771
+        ],
+        [
+          "tokenization_gemma.py:59 __init__",
+          1,
+          0.228341917,
+          0.2302285
+        ],
+        [
+          "~:0 <method 'to_str' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.119578875,
+          0.119578875
+        ],
+        [
+          "~:0 <method 'read' of '_io.TextIOWrapper' objects>",
+          17,
+          0.100919377,
+          0.15406571100000002
+        ],
+        [
+          "~:0 <method 'get_vocab' of 'tokenizers.Tokenizer' objects>",
+          1,
+          0.074366375,
+          0.074366375
+        ],
+        [
+          "parquet.py:185 _generate_tables",
+          2,
+          0.059895791000000004,
+          0.06012000000000001
+        ],
+        [
+          "~:0 <built-in method _codecs.utf_8_decode>",
+          20,
+          0.053169209,
+          0.053169209
+        ],
+        [
+          "text_rows.py:246 tokenize_text_batch",
+          32,
+          0.04722612,
+          1.7579781710000002
+        ],
+        [
+          "~:0 <method 'search' of 're.Pattern' objects>",
+          262150,
+          0.043845605,
+          0.043845605
+        ],
+        [
+          "tokenization_utils_base.py:1526 from_pretrained",
+          1,
+          0.034807335,
+          1.339571542
+        ],
+        [
+          "~:0 <built-in method builtins.isinstance>",
+          537202,
+          0.030831058,
+          0.032745563000000005
+        ]
+      ],
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 498628.96365064604,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "early-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 8.498495334293693,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.3238737089559436,
+      "operations_s": {
+        "filter operation (filtering train)": 0.8341190814971924,
+        "map operation (tokenizing train)": 5.617473840713501
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 1037.28,
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 254005.90517349576,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "real-workers": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 8.294922125060111,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 2.2905089580453932,
+      "operations_s": {
+        "map operation (tokenizing train)": 4.420017957687378
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 627.05,
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 260239.69453291965,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 2
+    },
+    "release-workers": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 4.583515791688114,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.7919170828536153,
+      "operations_s": {
+        "map operation (tokenizing train)": 2.5483388900756836
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 807.81,
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 470963.3604654736,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 2
+    },
+    "smoke-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 8.851063542068005,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.5684841247275472,
+      "operations_s": {
+        "filter operation (filtering train)": 0.7704391479492188,
+        "map operation (tokenizing train)": 5.60997200012207
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 979.8,
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 243887.97908184925,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "smoke-candidate": {
+      "commit": "4697d0ad19a95b28c0e010bcd516c17e34b04336",
+      "elapsed_s": 3.8381454590708017,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.4335145000368357,
+      "operations_s": {
+        "map operation (tokenizing train)": 2.209841728210449
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 1122.22,
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 562424.7499266493,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "first-A": {
+      "commit": "e619707108766ebad7f1cde1a6b5b0c3dbe6c0b7",
+      "elapsed_s": 4.3732364578172565,
+      "ids": "d1e2e53ef223e66040e870b9bc4742ea8df1594968df3e71a049a8ac24bbda87",
+      "input_rows": 2000,
+      "load_s": 1.3046107911504805,
+      "operations_s": {
+        "map operation (tokenizing train)": 2.3090271949768066
+      },
+      "packed": "f26c7eed896de5c41bc23e1d022a920bfdfd60e9186f2a9ae33f3cbd1eb2b9f9",
+      "packed_rows": 450,
+      "packed_tokens": 1833742,
+      "peak_parent_mib": 1155.86,
+      "python": "3.12.13",
+      "rows": 2000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 2158668,
+      "tokens_s": 493608.7999864113,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "da4b7acb8a74234e5510b5fed646eeec06188102cd8bceff34605da8136701a0",
+      "workers": 1
+    },
+    "warm-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 24.648010541684926,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.1667408337816596,
+      "operations_s": {
+        "filter operation (filtering train)": 4.121737957000732,
+        "map operation (tokenizing train)": 18.608906030654907
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1201.09,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 417216.26914303575,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "warm-batch": {
+      "commit": "774785d668a55e205665ebc938b9da3ea5cf7b3f",
+      "elapsed_s": 16.683487582951784,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 2.4829126251861453,
+      "operations_s": {
+        "map operation (tokenizing train)": 13.291018009185791
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 638.81,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 616390.9643513846,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "warm-combined": {
+      "commit": "774785d668a55e205665ebc938b9da3ea5cf7b3f",
+      "elapsed_s": 12.986500832717866,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.7450233330018818,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.362300872802734
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 657.11,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 791864.6548800797,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m1-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 25.09607829200104,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.432486374862492,
+      "operations_s": {
+        "filter operation (filtering train)": 3.6322181224823,
+        "map operation (tokenizing train)": 19.237817764282227
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 978.19,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 409767.25049816695,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m1-batch": {
+      "commit": "774785d668a55e205665ebc938b9da3ea5cf7b3f",
+      "elapsed_s": 13.039029499981552,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.5038604578003287,
+      "operations_s": {
+        "map operation (tokenizing train)": 10.759936094284058
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 942.28,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 788674.5712182451,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m1-split": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 32.40067599993199,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3975490001030266,
+      "operations_s": {
+        "filter operation (filtering train)": 3.8735249042510986,
+        "map operation (tokenizing train)": 24.776469945907593
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 994.97,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": true,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 317386.9273598361,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m1-combo": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 12.067368291318417,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.6473837909288704,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.255560874938965
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1018.67,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 852178.4329229644,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m2-combo": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 15.287722459062934,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.6993149588815868,
+      "operations_s": {
+        "map operation (tokenizing train)": 12.383261919021606
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 787.0,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 672667.300674579,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m2-split": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 23.014728874899447,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.9542079586535692,
+      "operations_s": {
+        "filter operation (filtering train)": 4.315785884857178,
+        "map operation (tokenizing train)": 15.149041891098022
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 932.25,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": true,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 446824.77277477505,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m2-batch": {
+      "commit": "774785d668a55e205665ebc938b9da3ea5cf7b3f",
+      "elapsed_s": 11.531772417016327,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3258682917803526,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.48462700843811
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1039.48,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 891758.0600901864,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m2-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 23.287240833044052,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.401190625037998,
+      "operations_s": {
+        "filter operation (filtering train)": 3.9292080402374268,
+        "map operation (tokenizing train)": 17.096034049987793
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 828.72,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 441595.939756327,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m3-batch": {
+      "commit": "774785d668a55e205665ebc938b9da3ea5cf7b3f",
+      "elapsed_s": 11.600750416051596,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.2379175829701126,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.61410903930664
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1125.09,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 886455.6715030237,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m3-base": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 21.334843291901052,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.1681760838255286,
+      "operations_s": {
+        "filter operation (filtering train)": 4.091223239898682,
+        "map operation (tokenizing train)": 15.438881874084473
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1143.19,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 482007.33697930427,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m3-combo": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 18.202558499760926,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 2.47012533294037,
+      "operations_s": {
+        "map operation (tokenizing train)": 13.861064910888672
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 621.03,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 564950.8556797147,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "m3-split": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 31.74793479219079,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 3.2190187498927116,
+      "operations_s": {
+        "filter operation (filtering train)": 4.327600002288818,
+        "map operation (tokenizing train)": 20.8657009601593
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 550.12,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": true,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 323912.4392598129,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "final-base1": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 21.638804791960865,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.2090660422109067,
+      "operations_s": {
+        "filter operation (filtering train)": 3.8894989490509033,
+        "map operation (tokenizing train)": 15.85503888130188
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1089.41,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 475236.55298283807,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "final-bounded1": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 9.708276042249054,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3011471251957119,
+      "operations_s": {
+        "map operation (tokenizing train)": 7.506678819656372
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1133.73,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 1059256.1393235452,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "final-bounded2": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 9.862364459317178,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.269042834173888,
+      "operations_s": {
+        "map operation (tokenizing train)": 7.733967065811157
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1023.52,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 1042706.4465544993,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "final-base2": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 21.848673291970044,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3783207079395652,
+      "operations_s": {
+        "filter operation (filtering train)": 3.9905929565429688,
+        "map operation (tokenizing train)": 15.77940821647644
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 879.48,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 470671.64502750256,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "final-base3": {
+      "commit": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+      "elapsed_s": 22.741567499935627,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3225041246041656,
+      "operations_s": {
+        "filter operation (filtering train)": 3.8210020065307617,
+        "map operation (tokenizing train)": 16.85664987564087
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1088.81,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 452191.8289066534,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "final-bounded3": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 9.795270333066583,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.2853492917492986,
+      "operations_s": {
+        "map operation (tokenizing train)": 7.644747972488403
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1038.89,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 1049848.6157431607,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "ctrl-batch1": {
+      "batch_only": true,
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 10.181557457894087,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.2457575406879187,
+      "operations_s": {
+        "map operation (tokenizing train)": 8.782663106918335
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1151.53,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 1010017.4794011337,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "ctrl-both1": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 10.711336540989578,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.4301795000210404,
+      "operations_s": {
+        "map operation (tokenizing train)": 8.389275074005127
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 825.66,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 960062.3564246581,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "ctrl-both2": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 11.080724666826427,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.118557333946228,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.138105154037476
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1154.94,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 928057.6234140162,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "ctrl-batch2": {
+      "batch_only": true,
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 10.830422750208527,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.706331083085388,
+      "operations_s": {
+        "map operation (tokenizing train)": 8.924901008605957
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 781.19,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 949505.9645572932,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "ctrl-batch3": {
+      "batch_only": true,
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 10.825645625125617,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.3058407912030816,
+      "operations_s": {
+        "map operation (tokenizing train)": 9.326226949691772
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1077.5,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 949924.9611619052,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "ctrl-both3": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 9.997416999656707,
+      "ids": "995ea43c97d7c232e3785cefb66d61d3095ecce2eddac6ec85edf20864cdcaee",
+      "input_rows": 10000,
+      "load_s": 1.2821827088482678,
+      "operations_s": {
+        "map operation (tokenizing train)": 7.69063925743103
+      },
+      "packed": "c5c7ff15e3d19bfefeee9f9128ae58bc00bfeffad81261eb1cc796c8a7f80db7",
+      "packed_rows": 2174,
+      "packed_tokens": 8869865,
+      "peak_parent_mib": 1073.59,
+      "python": "3.12.13",
+      "rows": 10000,
+      "sample_sha256": "e9ac72ed5ce5453f62f14a869b59e88c515b47e81068340c8cf8d7a7eb43216b",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 10283551,
+      "tokens_s": 1028620.7927860884,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "c7b9ffcff34a830ce4190b25bfa596ae1885730eb6f542e4dded016ee4cfcb1e",
+      "workers": 1
+    },
+    "full-combo": {
+      "commit": "f6edc1338ec3b22ed2f3d617c21cb5bdaefb5b48",
+      "elapsed_s": 110.18685150006786,
+      "ids": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
+      "input_rows": 100000,
+      "load_s": 5.579669875092804,
+      "operations_s": {
+        "map operation (tokenizing train)": 103.53127670288086
+      },
+      "packed": "b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+      "packed_rows": 22159,
+      "packed_tokens": 90458604,
+      "peak_parent_mib": 1094.88,
+      "python": "3.12.13",
+      "rows": 100000,
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 103527061,
+      "tokens_s": 939559.1179037931,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "911411887189a64c1ebb05a9f724e206b3828c6823ed877a4157cfd9ba345cd7",
+      "workers": 1
+    },
+    "full-bounded": {
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 83.46581612480804,
+      "ids": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
+      "input_rows": 100000,
+      "load_s": 4.245749374851584,
+      "operations_s": {
+        "map operation (tokenizing train)": 78.3164291381836
+      },
+      "packed": "b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+      "packed_rows": 22159,
+      "packed_tokens": 90458604,
+      "peak_parent_mib": 1317.67,
+      "python": "3.12.13",
+      "rows": 100000,
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 103527061,
+      "tokens_s": 1240352.8271405625,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "911411887189a64c1ebb05a9f724e206b3828c6823ed877a4157cfd9ba345cd7",
+      "workers": 1
+    },
+    "full-nosplit": {
+      "batch_only": true,
+      "commit": "6b392d9854dca189e39313992af664db27be3016",
+      "elapsed_s": 106.92335754167289,
+      "ids": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab",
+      "input_rows": 100000,
+      "load_s": 3.997838916722685,
+      "operations_s": {
+        "map operation (tokenizing train)": 102.67405700683594
+      },
+      "packed": "b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+      "packed_rows": 22159,
+      "packed_tokens": 90458604,
+      "peak_parent_mib": 1298.16,
+      "python": "3.12.13",
+      "rows": 100000,
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "split_only": false,
+      "supplemental": true,
+      "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+      "tokens": 103527061,
+      "tokens_s": 968236.1588734323,
+      "versions": {
+        "datasets": "5.2.0",
+        "pyarrow": "24.0.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.11.0",
+        "transformers": "5.26.0",
+        "trl": "1.14.2"
+      },
+      "with_masks": "911411887189a64c1ebb05a9f724e206b3828c6823ed877a4157cfd9ba345cd7",
+      "workers": 1
+    }
+  },
+  "tests": {
+    "targeted_cpu": {
+      "paths": [
+        "tests/cpu/data/test_gemma_text_batches.py",
+        "tests/cpu/data/test_preprocessing.py",
+        "tests/cpu/data/test_cache_file_naming.py"
+      ],
+      "tail": "============ 122 passed, 48 warnings, 20 subtests passed in 34.66s ============="
+    },
+    "portable_conventions": {
+      "paths": [
+        "tests/cpu/conventions/test_bench_band.py",
+        "tests/cpu/conventions/test_docs_link_check.py",
+        "tests/cpu/conventions/test_env_var_catalogue.py",
+        "tests/cpu/conventions/test_figure_manifest.py",
+        "tests/cpu/conventions/test_gpu_harness_conventions.py",
+        "tests/cpu/conventions/test_hosted_conventions_are_stdlib.py",
+        "tests/cpu/conventions/test_import_layering.py",
+        "tests/cpu/conventions/test_logger_form.py",
+        "tests/cpu/conventions/test_messages_name_symbols.py",
+        "tests/cpu/conventions/test_move_kit.py",
+        "tests/cpu/conventions/test_package_inits.py",
+        "tests/cpu/conventions/test_references_resolve.py",
+        "tests/cpu/conventions/test_sensitive_label.py",
+        "tests/cpu/conventions/test_test_conventions.py",
+        "tests/cpu/conventions/test_module_names.py",
+        "tests/cpu/conventions/test_inline_imports.py",
+        "tests/cpu/conventions/test_private_name_imports.py",
+        "tests/cpu/conventions/test_module_docstring_length.py",
+        "tests/cpu/conventions/test_mutable_module_state_names.py"
+      ],
+      "tail": "210 passed, 4121 subtests passed in 129.15s (0:02:09)"
+    },
+    "replay_new_tests": "======================= 32 passed, 18 warnings in 13.31s =======================",
+    "blocked_full_conventions": "35 modules could not collect. Missing imports included triton, ray, requests, sentence_transformers, wandb.",
+    "blocked_additional_coverage": "test_preprocessed_packed_collator.py needed wandb."
+  }
+}

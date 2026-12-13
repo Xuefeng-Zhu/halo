@@ -1,4 +1,4 @@
-# Gemma raw text tokenization
+# Batch Gemma documents and filter before writing Arrow
 
 ## Track
 
@@ -12,11 +12,11 @@
 
 ## What changed and why
 
-The offline text bake spends time serializing the tokenizer, encoding documents and reading token lists back to filter them. This branch targets those operations.
+Halo's offline text bake calls the stock Gemma tokenizer on bounded groups of independent documents. It skips offsets and hashes the serialized Rust encoder for cache identity. It builds typed Arrow lists, shares offsets with the mask and rejects empty rows before writing. This avoids a second pass over the token lists while preserving document order and EOS behavior.
 
 ## Result
 
-Official measurement pending on a supported host.
+Official measurement is pending. The local host lacks Linux CPU affinity. The [engineering report](opt_gemma/REPORT.md) includes the supplemental CPU trials and the [experiment log](opt_gemma/CHECKLIST.md) records failed attempts.
 
 ## How to reproduce
 
@@ -26,11 +26,11 @@ python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-tokenizati
 
 ## What it builds on
 
-Halo, its installed Hugging Face libraries and the row's pinned Gemma tokenizer and FineWeb-Edu data.
+The implementation uses Halo's coordinated map, Hugging Face Tokenizers, Datasets, PyArrow and the row's pinned Gemma tokenizer and FineWeb-Edu data. No external submission code was reused.
 
 ## Limits
 
-This category measures preparation. Training speed and GPU memory are unmeasured.
+This path covers offline raw text. Host memory may rise. Custom tokenizer classes and stateful configurations keep the existing path. Training speed and GPU memory are unmeasured.
 
 ## Acknowledgment
 
