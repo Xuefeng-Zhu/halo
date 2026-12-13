@@ -2,7 +2,6 @@
 
 import copy
 import logging
-import pickle
 import random
 import string
 
@@ -10,12 +9,11 @@ import pytest
 import torch
 from datasets import Dataset
 from tokenizers import normalizers
-from tokenizers.models import BPE
 from transformers import Gemma4ForCausalLM, Gemma4TextConfig, GemmaTokenizer
 
 from halo.data.pipeline.coordinated_map import coordinated_pack
 from halo.data.pipeline.rejected_rows import is_valid_example
-from halo.data.pipeline.text_rows import build_document_encoder, build_text_row_processor, tokenize_text_batch
+from halo.data.pipeline.text_rows import build_text_row_processor, tokenize_text_batch
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset
 from tests.common.models import TINY_GEMMA4_MOE_CONFIG
@@ -131,36 +129,40 @@ def test_subclass_keeps_custom_call():
     assert out[0]["input_ids"] == [7]
 
 
-def test_verified_cuts_survive_worker_serialization():
-    original = _tokenizer().backend_tokenizer
-    encoder = build_document_encoder(original)
-    assert encoder is not original
-    worker = pickle.loads(pickle.dumps(encoder))
-    pieces = worker.pre_tokenizer.pre_tokenize_str("A▁▁a▁>▁</")
-    assert [piece for piece, _ in pieces] == ["A", "▁▁a", "▁>▁</"]
-    docs = ["A  a > </", "a a  a ", "a▁▁", "💬a a<eos> A", "a\n abc"]
-    assert [x.ids for x in worker.encode_batch_fast(docs)] == [x.ids for x in original.encode_batch(docs)]
-
-
-@pytest.mark.parametrize("reason", ["crossing", "missing", "ignore_merges", "dropout", "suffix", "prefix"])
-def test_unsafe_boundary_keeps_original(reason):
-    backend = _tokenizer().backend_tokenizer
-    vocab = backend.get_vocab(with_added_tokens=False)
-    if reason == "crossing":
-        vocab["a▁"] = len(vocab)
-        backend.model = BPE(vocab, [("a", "▁")])
-    elif reason == "missing":
-        del vocab["a"]
-        backend.model = BPE(vocab, [])
-    elif reason == "ignore_merges":
-        backend.model.ignore_merges = True
-    elif reason == "dropout":
-        backend.model.dropout = 0.2
-    elif reason == "suffix":
-        backend.model.end_of_word_suffix = "$"
+@pytest.mark.parametrize("state", ["padding", "truncation", "dropout", "format", "split_special_tokens"])
+def test_unsupported_state_uses_scalar_map(monkeypatch, state):
+    ds = Dataset.from_dict({"text": ["abc", "x"]})
+    tok = _tokenizer()
+    if state == "padding":
+        tok.backend_tokenizer.enable_padding(length=32)
+    elif state == "truncation":
+        tok.backend_tokenizer.enable_truncation(1)
+    elif state == "dropout":
+        tok.backend_tokenizer.model.dropout = 0.25
+    elif state == "format":
+        ds = ds.with_format("numpy")
     else:
-        backend.model.continuing_subword_prefix = "##"
-    assert build_document_encoder(backend) is backend
+        tok.split_special_tokens = True
+
+    def unexpected_batch(*args, **kwargs):
+        pytest.fail("State requires per-document tokenizer calls")
+
+    monkeypatch.setattr("halo.data.preprocessed.tokenization.tokenize_text_batch", unexpected_batch)
+    assert len(tokenize_dataset(ds, tok, _config())) == 2
+
+
+def test_eos_reservation_and_packed_overflow():
+    ds = Dataset.from_dict({"text": ["abc", "", "x", None]})
+    tok = _tokenizer()
+    a, b, c, x = [tok.convert_tokens_to_ids(token) for token in "abcx"]
+    eos = tok.eos_token_id
+    for packed, append, expected in [
+        (False, True, [[a, eos], [x, eos]]),
+        (False, False, [[a, b], [x]]),
+        (True, True, [[a, b, c, eos], [x, eos]]),
+    ]:
+        config = _config(max_length=2, pack_sequences=packed, append_eos=append)
+        assert list(tokenize_dataset(ds, tok, config)["input_ids"]) == expected
 
 
 def test_oversized_document_runs_alone_without_changing_order(monkeypatch):

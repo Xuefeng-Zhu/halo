@@ -16,16 +16,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
 
-from tokenizers import pre_tokenizers  # noqa: E402
-
-from halo.data.pipeline import text_rows  # noqa: E402
 from halo.data.pipeline.coordinated_map import (  # noqa: E402
-    coordinated_filter,
-    coordinated_map,
     coordinated_pack,
     scratch_dataset_maps,
 )
-from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows  # noqa: E402
 from halo.data.preprocessed.prepare_dataset_tool import (  # noqa: E402
     PrepareDatasetArguments,
     PreprocessingConfig,
@@ -42,34 +36,12 @@ def peak_mib() -> float:
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / units, 2)
 
 
-def split_only(rows, tokenizer, config):
-    """Ablation on the optimized checkout. Use the verified split with Halo's original scalar map and filter."""
-    encoder = text_rows.build_document_encoder(tokenizer.backend_tokenizer)
-    if encoder is tokenizer.backend_tokenizer:
-        raise ValueError("This tokenizer does not qualify for the split ablation")
-    tokenizer.backend_tokenizer.pre_tokenizer = encoder.pre_tokenizer
-    del encoder
-    mapped = coordinated_map(
-        rows,
-        text_rows.build_text_row_processor(tokenizer, config.max_length, truncate=False),
-        desc="tokenizing train",
-        num_proc=config.num_proc,
-        remove_columns=list(rows.column_names),
-    )
-    result = coordinated_filter(mapped, is_valid_example, desc="filtering train", num_proc=config.num_proc)
-    report_rejected_rows(len(rows), len(result), "tokenization")
-    return result
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("sample", type=Path)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--profile", action="store_true")
-    ablation = parser.add_mutually_exclusive_group()
-    ablation.add_argument("--split-only", action="store_true")
-    ablation.add_argument("--batch-only", action="store_true")
     parser.add_argument("--rows", type=int)
     args = parser.parse_args()
     config = PreprocessingConfig(
@@ -87,7 +59,6 @@ def main() -> None:
     logger.propagate = False
     result = {
         "supplemental": True,
-        "split_only": args.split_only,
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "python": platform.python_version(),
         "versions": {
@@ -97,8 +68,6 @@ def main() -> None:
         "sample_sha256": file_sha256(args.sample),
         "tokenizer_sha256": file_sha256(args.model / "tokenizer.json"),
     }
-    if args.batch_only:
-        result["batch_only"] = True
     profiler = cProfile.Profile() if args.profile else None
     with tempfile.TemporaryDirectory() as tmp:
         source = PrepareDatasetArguments(input=str(args.sample), output=f"{tmp}/out")
@@ -113,15 +82,7 @@ def main() -> None:
             rows = rows.select(range(args.rows))
         loaded = time.perf_counter()
         with scratch_dataset_maps(f"{tmp}/maps"):
-            if args.batch_only:
-                # One identical pre-tokenization pass. The wrapper leaves the segments intact and
-                # puts the pre-tokenizer outside the splitter's eligibility check.
-                backend = tokenizer.backend_tokenizer
-                backend.pre_tokenizer = pre_tokenizers.Sequence([backend.pre_tokenizer])
-                if text_rows.build_document_encoder(backend) is not backend:
-                    raise ValueError("The batch-only ablation requires an unsplit encoder")
-            run = split_only if args.split_only else tokenize_dataset
-            tokens = run(rows, tokenizer, config)
+            tokens = tokenize_dataset(rows, tokenizer, config)
             end = time.perf_counter()
             if profiler:
                 profiler.disable()

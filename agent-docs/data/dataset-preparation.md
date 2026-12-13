@@ -80,10 +80,8 @@ truncates each document to `--max_length` (reserving the last slot for the appen
 With the stock Hugging Face Gemma tokenizer, the raw text bake encodes independent documents in
 batches without offsets. It drops rejected rows before writing Arrow and reports the same counts.
 A worker encodes at most 64 documents and 1,048,576 characters together, with a longer document
-encoded alone. A deterministic BPE model can split work before a word marker only when both
-adjacent symbols exist and no vocabulary entry contains the pair. Other merges stay intact.
-Custom tokenizer classes, special-token splitting, active padding or truncation, and completion-only
-labels keep the scalar path.
+encoded alone. Custom tokenizer classes, special-token splitting, active padding or truncation,
+BPE dropout, formatted inputs and completion-only labels keep the scalar path.
 
 If dropping empties a split the script raises and names the usual cause: a wrong
 `--conversation_field`, or an `--assistant_message_template` that does not match the rendered
