@@ -65,9 +65,21 @@ _SLIDING_TILES = FlexTiles(
     sm100=_SM100_SLIDING_KERNEL_OPTIONS, above_compact=None, compact=_COMPACT_SLIDING_KERNEL_OPTIONS
 )
 _TUNED_HEAD_DIM = 256
+# The larger CTA keeps the default Hopper backward tile and changes its warp count. Forward is untouched.
+_HOPPER_BACKWARD = {
+    "BLOCK_M1": 64,
+    "BLOCK_N1": 64,
+    "BLOCK_M2": 64,
+    "BLOCK_N2": 64,
+    "bwd_num_warps": 8,
+    "bwd_num_stages": 2,
+}
+_HOPPER_HEADS = (16, 8)
 
 # FlexAttention's block-sparsity tile.
 _TILE = 128
+# Bound the quadratic grid of joined blocks at 256 by 256.
+_MAX_JOINED_LENGTH = 256 * _TILE
 # The narrowest query/key or value head Inductor's FlexAttention kernel takes (``tl.dot``'s minimum); a narrower
 # one keeps SDPA, as a head wider than FLASH_MAX_HEAD_DIM does.
 FLEX_MIN_HEAD_DIM = 16
@@ -76,6 +88,7 @@ _INTERVAL_ROWS = 256
 
 # On the dense mask (empty for a mask SDPA serves), so every layer of a forward shares them and they are freed with it.
 _BLOCK_MASKS_ATTR = "_flex_sliding_block_masks"
+_JOINED_MASK_ATTR = "_flex_joined_mask"
 _DOCUMENTS_ATTR = "_flex_sliding_documents"
 # ``custom_mask_type`` of the mem-efficient kernel: causal from each document's first query and key.
 _CAUSAL_FROM_TOP_LEFT = 1
@@ -193,11 +206,24 @@ def _padded_rows(tensor: torch.Tensor) -> list[torch.Tensor]:
     ]
 
 
-def _resolve_sliding_kernel_options(query: torch.Tensor) -> dict | None:
+def _hopper_shape(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor) -> bool:
+    return (
+        (query.shape[1], key.shape[1]) == _HOPPER_HEADS
+        and key.shape == value.shape
+        and query.shape[-1] == key.shape[-1] == _TUNED_HEAD_DIM
+        and query.dtype == key.dtype == value.dtype == torch.bfloat16
+        and query.is_cuda
+        and torch.cuda.get_device_capability(query.device) == (9, 0)
+    )
+
+
+def _resolve_sliding_kernel_options(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor) -> dict | None:
     """The tiles of a 16-bit head_dim-256 call on this process's GPU, ``None`` for FlexAttention's defaults, which fit
     above 99 KiB of shared memory per block (SM80, SM90). Raises ``RuntimeError`` on a GPU with less than 99 KiB."""
     if query.dtype not in (torch.bfloat16, torch.float16) or query.shape[-1] != _TUNED_HEAD_DIM:
         return None
+    if _hopper_shape(query, key, value):
+        return _HOPPER_BACKWARD
     return resolve_flex_tiles(
         _SLIDING_TILES,
         kernel=f"{SDPA_FLEX_SLIDING} at head_dim {_TUNED_HEAD_DIM}",
@@ -220,7 +246,7 @@ def _block_sparse_attention(
     if records_grad:
         # A frozen input joins as a detached leaf, so the graph never depends on which projections train.
         query, key, value = (t if t.requires_grad else t.detach().requires_grad_() for t in (query, key, value))
-    kernel_options = _resolve_sliding_kernel_options(query)
+    kernel_options = _resolve_sliding_kernel_options(query, key, value)
     rows = zip(_padded_rows(query), _padded_rows(key), _padded_rows(value), block_masks, strict=True)
     with torch.set_grad_enabled(records_grad), torch.autocast(query.device.type, enabled=False):
         out = torch.cat(
@@ -432,6 +458,58 @@ def _varlen_serves(query: torch.Tensor, key: torch.Tensor, attention_mask: torch
     )
 
 
+def _joined_mask(mask: torch.Tensor, batch: int, length: int) -> BlockMask | None:
+    """Shift each local interval to its row in a single sequence. Empty intervals stay empty."""
+    if hasattr(mask, _JOINED_MASK_ATTR):
+        return getattr(mask, _JOINED_MASK_ATTR)
+    bounds = key_intervals(mask[:, 0].reshape(batch * length, length))
+    joined = None
+    if bounds is not None:
+        offsets = torch.arange(batch, dtype=torch.int32, device=mask.device)[:, None] * length
+        lo, hi = ((x.view(batch, length) + offsets).flatten() for x in bounds)
+        joined = interval_block_mask(lo, hi, batch * length)
+    setattr(mask, _JOINED_MASK_ATTR, joined)
+    return joined
+
+
+def _joined_attention(module, query, key, value, mask, scaling, window):
+    """Join aligned sliding rows on Hopper without joining the sets of reachable keys."""
+    batch, heads, length, width = query.shape
+    if (
+        batch < 2
+        or length <= _TILE
+        or length % _TILE
+        or batch * length > _MAX_JOINED_LENGTH
+        or query.shape[-2] != key.shape[-2]
+        or batch != key.shape[0]
+        or query.device != key.device
+        or key.device != value.device
+        or not _hopper_shape(query, key, value)
+    ):
+        return None
+    call = _flex_call(module)
+    if call is None or (call.heads, call.kv_heads, call.head_dim, call.v_head_dim, call.scaling, call.window) != (
+        heads,
+        key.shape[1],
+        width,
+        value.shape[-1],
+        scaling,
+        window,
+    ):
+        return None
+    if mask.shape != (batch, 1, length, length) or mask.device != query.device:
+        return None
+    block = _joined_mask(mask, batch, length)
+    if block is None:
+        return None
+
+    def join(x):
+        return x.transpose(1, 2).flatten(0, 1).transpose(0, 1).unsqueeze(0)
+
+    result = _block_sparse_attention(join(query), join(key), join(value), [block], scaling)
+    return result.view(batch, length, heads, width)
+
+
 def flex_sliding_attention(
     module: torch.nn.Module,
     query: torch.Tensor,
@@ -469,6 +547,10 @@ def flex_sliding_attention(
     ):
         causal = module.is_causal if is_causal is None else is_causal
         return _matmul_global_attention(query, key, value, attention_mask, scale, causal), None
+    if eligible and sliding_window and attention_mask is not None and query.size(0) > 1:
+        joined = _joined_attention(module, query, key, value, attention_mask, scaling, sliding_window)
+        if joined is not None:
+            return joined, None
     if eligible and _flex_serves(module, query, key, value, attention_mask, sliding_window, scaling):
         block_masks = row_block_masks(attention_mask)
         if block_masks is not None:

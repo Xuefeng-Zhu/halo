@@ -379,15 +379,17 @@ On CUDA, a model whose run resolves to `sdpa` and that has sliding-window layers
 
 ## FlexAttention tiles by GPU
 
-The two FlexAttention kernels Halo compiles, `sdpa_flex_sliding` and Inkling 2's `inkling2_relative_flex`, take their tiles from `resolve_flex_tiles` (`halo/models/attention/flex_tiles.py`) by the GPU and never by the length, since a length-dependent choice is itself a recompile guard. Each kernel names a tile set for compute capability 10.x, a larger set for a GPU with more than 99 KiB of shared memory per block, and a compact set for exactly 99 KiB. A larger set that some GPU above 99 KiB cannot hold carries the most shared memory it needs on any GPU, and a GPU that allows less takes the compact set, so FlexAttention's defaults stay wherever they fit. A GPU with less than 99 KiB raises at the first call and names the way around it.
+The two FlexAttention kernels Halo compiles, `sdpa_flex_sliding` and Inkling 2's `inkling2_relative_flex`, take their baseline tiles from `resolve_flex_tiles` (`halo/models/attention/flex_tiles.py`) by the GPU and never by the length, since a length-dependent choice is itself a recompile guard. Each kernel names a tile set for compute capability 10.x, a larger set for a GPU with more than 99 KiB of shared memory per block, and a compact set for exactly 99 KiB. A larger set that some GPU above 99 KiB cannot hold carries the most shared memory it needs on any GPU, and a GPU that allows less takes the compact set, so FlexAttention's defaults stay wherever they fit. A GPU with less than 99 KiB raises at the first call and names the way around it.
 
 | Shared memory per block | `sdpa_flex_sliding`, 16-bit at head_dim 256 | `inkling2_relative_flex`, 16-bit | `inkling2_relative_flex`, fp32 |
 |---|---|---|---|
 | 227 KiB, compute capability 10.x | tuned on SM100 | 32- and 64-wide backward tiles | FlexAttention's defaults |
-| 227 KiB, SM90 | FlexAttention's defaults | 32- and 64-wide backward tiles | FlexAttention's defaults |
+| 227 KiB, SM90 | BF16 with 16 query and 8 KV heads uses 64×64 backward tiles, eight warps and two stages. All other cases and the forward pass use FlexAttention's defaults. | 32- and 64-wide backward tiles | FlexAttention's defaults |
 | 163 KiB, SM80 | FlexAttention's defaults | 32- and 64-wide backward tiles | a 64x32 forward tile, two stages |
 | 99 KiB, compute capability 8.6, 8.9 and 12.x | torch's SM120 forward tile, a 32-wide backward | the same backward tiles and the forward tile 12.x defaults to (128x64, two stages) | a 64x32 forward tile, two stages |
 | Less than 99 KiB | raises, naming `HALO_FLEX_SLIDING=0` | raises, naming `attn_implementation: eager` | raises, naming `attn_implementation: eager` |
+
+On that Hopper BF16 geometry, sliding attention can also join multiple rows into one FlexAttention call. Each allowed interval shifts by its own row's offset. The code scans the original Boolean mask once, including when a row fits within the window. It never builds a dense cross-row mask. This needs equal query and key lengths, rows aligned to 128 tokens, at least two tiles per row and at most 32,768 tokens in total. Missing masks and noncontiguous sets of keys keep the previous dispatch.
 
 Inkling 2's fp32 forward is the one such set. With its `score_mod`, FlexAttention's fp32 forward defaults need up to 180,992 B (torch's SM8x tile; 172,672 B on SM90 and 10.x, 131,712 B on 12.x), so SM90 keeps them, while SM80 (166,912 B) and the 99 KiB GPUs (101,376 B) take the 64x32 tile, which needs 82,304 B. Every other larger set fits each GPU above 99 KiB.
 

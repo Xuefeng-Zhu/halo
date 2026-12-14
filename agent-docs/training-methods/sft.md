@@ -48,6 +48,8 @@ Refused at startup:
 
 With `use_liger_kernel: false`, TRL 1.14 resolves an unset `loss_type` to `chunked_nll`, which projects `lm_head` outside the model's forward and so skips the family's head transform and the router aux loss. The trainer replaces any `chunked_nll`, set or resolved, with `nll` and warns.
 
+On a single Hopper EP2 group, Gemma 4 text-only BF16 SFT can project supervised tokens in tiles when Liger CE is enabled. The tiled path reduces the vocabulary in FP32 blocks. The softcap runs in the head dtype, the loss uses the usual target count, and accuracy and entropy use the selected labels. Backward uses the saved BF16 tanh values and scores plus FP32 row maxima and shifted exponential sums to fuse the CE and softcap derivatives. Selection still synchronizes once before the backbone. Calls requesting logits, images or checkpointing keep the model's own head.
+
 Per-family configs live under `examples/sft/`; every field's type and default is in [SFTConfig](../reference/configuration-reference.md#trl-trainer-configs) and [SFTScriptArguments](../reference/configuration-reference.md#sftscriptarguments). The parser turns `use_liger_kernel`, `bf16` and (with pinned batches) `accelerator_config.non_blocking` on and `logging_nan_inf_filter` off; `attn_implementation` auto-selects FA4 on Blackwell, FA3 on Hopper, FA2 on Ampere and Ada, and SDPA on an older GPU. On Blackwell an unpinned run loads FA2 instead for packed or padding-free rows on the head_dim-256 GatedDeltaNet families (Qwen3.5/3.6, Qwen3-Next), and for a softcapped model whose rows reach FA4's varlen call ([Flash Attention](../optimization/flash-attention.md#model-specific-handling)). A pre-processed corpus counts as it was baked.
 
 ## Launch

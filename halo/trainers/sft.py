@@ -3,17 +3,21 @@ metrics, folded across the world once per log."""
 
 import inspect
 import logging
-from functools import cached_property
+from functools import cached_property, wraps
+from types import MethodType
 from typing import ClassVar
 
 import datasets
 import torch
 from transformers import Trainer
+from transformers.models.gemma4.modeling_gemma4 import Gemma4ForConditionalGeneration
 from trl import SFTTrainer
 from trl.trainer.utils import entropy_from_logits
 
 from halo.distributed.context_parallel.sequence_chunks import cp_local_targets, cp_shift_against_full_labels
+from halo.kernels.gemma_sft import gemma_sft_loss, supervised_rows
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
+from halo.model_loading.liger.dispatch import LIGER_APPLIED_CONFIG_ATTR, fused_loss_applied
 from halo.model_loading.tokenizer_setup import resolve_tokenizer
 from halo.models.attention.tree_plan import TREE_ATTENTION_KEY
 from halo.models.introspection.unwrapping import base_transformers_model
@@ -69,6 +73,117 @@ def _replace_chunked_nll_loss_type(training_args) -> None:
     training_args.loss_type = "nll"
 
 
+def _install_gemma_sft_head(trainer) -> bool:
+    """Install an instance-local loss-only forward inside the root module's FSDP hooks."""
+    model = trainer.model
+    if not isinstance(model, Gemma4ForConditionalGeneration):
+        return False
+    config = trainer.parallelism_config
+    # The loader installs CE and may then clear TRL's use_liger_kernel flag.
+    applied = getattr(model.config, LIGER_APPLIED_CONFIG_ATTR, None) or {}
+    if (
+        not applied.get("cross_entropy")
+        or fused_loss_applied(model.config)
+        or trainer.args.loss_type != "nll"
+        or trainer.args.gradient_checkpointing
+        or trainer.aux_loss_enabled
+        or trainer.label_smoother is not None
+        or trainer.compute_loss_func is not None
+        or config.stage_world_size != 2
+        or config.ep_size != 2
+        or config.num_ep_groups != 1
+        or config.is_pp_mode
+        or config.is_tp_mode
+        or config.is_expert_tp_mode
+        or config.is_cp_mode
+        or type(model.lm_head) is not torch.nn.Linear
+        or model.lm_head.bias is not None
+        or not model.config.get_text_config().final_logit_softcapping
+        or type(model).forward is not Gemma4ForConditionalGeneration.forward
+        or "forward" in vars(model)
+    ):
+        return False
+    original = type(model).forward
+    announced = False
+
+    @wraps(original)
+    def forward(self, *args, **kwargs):
+        nonlocal announced
+        requested = kwargs.pop("_gemma_loss_only", False)
+        if not requested:
+            return original(self, *args, **kwargs)
+        labels = kwargs.get("labels")
+        ids = kwargs.get("input_ids")
+        keep = kwargs.get("logits_to_keep", 0)
+        weight = self.lm_head.weight
+        if (
+            args
+            or not self.training
+            or not torch.is_grad_enabled()
+            or torch.compiler.is_compiling()
+            or kwargs.get("ignore_index", LABEL_IGNORE_INDEX) != LABEL_IGNORE_INDEX
+            or (torch.is_autocast_enabled("cuda") and torch.get_autocast_dtype("cuda") != torch.bfloat16)
+            or kwargs.get("skip_logits") is False
+            or kwargs.get("use_token_scaling")
+            or kwargs.get("output_router_logits")
+            or kwargs.get("use_cache")
+            or kwargs.get("return_dict") is False
+            or not isinstance(keep, int)
+            or keep
+            or any(
+                kwargs.get(name) is not None
+                for name in (
+                    "pixel_values",
+                    "pixel_values_videos",
+                    "input_features",
+                    "mm_encoder_outputs",
+                    "shift_labels",
+                    "past_key_values",
+                    "cache",
+                    "inputs_embeds",
+                    "per_layer_inputs",
+                    TREE_ATTENTION_KEY,
+                )
+            )
+            or ids is None
+            or labels is None
+            or labels.device != weight.device
+            or labels.ndim != 2
+            or labels.shape != ids.shape
+            or labels.dtype != torch.long
+            or not weight.is_cuda
+            or weight.dtype != torch.bfloat16
+            or not weight.requires_grad
+            or torch.cuda.get_device_capability(weight.device) != (9, 0)
+            or self.lm_head._forward_hooks
+            or self.lm_head._forward_pre_hooks
+            or self.lm_head._backward_pre_hooks
+            or self.lm_head._backward_hooks
+            or getattr(self, "_loss_function", None) is not None
+        ):
+            return original(self, *args, **kwargs)
+        # Resolve the dynamic size before launching the backbone. Waiting on
+        # nonzero after it would serialize the host with the last decoder layer.
+        selection = supervised_rows(labels)
+        kwargs["return_dict"] = True
+        backbone = self.model(**kwargs)
+        loss, correct, entropy, count = gemma_sft_loss(
+            backbone.last_hidden_state,
+            weight,
+            labels,
+            self.config.get_text_config().final_logit_softcapping,
+            kwargs.get("num_items_in_batch"),
+            selection=selection,
+        )
+        if not announced:
+            logger.info("Gemma 4 SFT uses tiled softcapped projection and token metrics")
+            announced = True
+        return {"loss": loss, "gemma_token_sums": (correct, entropy, count)}
+
+    model.forward = MethodType(forward, model)
+    return True
+
+
 @torch.no_grad()
 def _record_loss_metrics(
     metrics: WorldMetrics, outputs, inputs, labels, cp_shard: tuple[int, int] | None, *, training: bool
@@ -76,7 +191,12 @@ def _record_loss_metrics(
     """No collective and no host read. ``cp_shard`` is ``(cp_rank, cp_size)`` when the forward covers its chunk alone;
     a non-final rank's last position then predicts the next chunk's first token, as in the loss."""
     logits = getattr(outputs, "logits", None)
-    if labels is not None and logits is not None:
+    sums = outputs.get("gemma_token_sums") if isinstance(outputs, dict) else None
+    if sums is not None:
+        correct, entropy, tokens = sums
+        metrics.fraction("mean_token_accuracy", correct, tokens)
+        metrics.fraction("entropy", entropy, tokens)
+    elif labels is not None and logits is not None:
         if cp_shard is not None:
             shift_logits, shift_labels = cp_shift_against_full_labels(logits, labels, *cp_shard)
         else:
@@ -146,6 +266,7 @@ class DistributedSFTTrainer(DistributedTrainerMixin, SFTTrainer):
             # The CP loss is its own mean: HF's num_items_in_batch scaling would inflate it cp_size x.
             self.model_accepts_loss_kwargs = False
         self._configure_distributed_modes()
+        self._gemma_loss_only = type(self) is DistributedSFTTrainer and _install_gemma_sft_head(self)
 
         self._loss_metrics = {"train": WorldMetrics(), "eval": WorldMetrics()}
 
@@ -165,6 +286,13 @@ class DistributedSFTTrainer(DistributedTrainerMixin, SFTTrainer):
             # No num_items_in_batch: per-token loss scaling is wrong under CP.
             loss, outputs = Trainer.compute_loss(self, model, inputs, return_outputs=True)
         else:
+            if (
+                getattr(self, "_gemma_loss_only", False)
+                and not return_outputs
+                and model.training
+                and inputs.get("skip_logits") is not False
+            ):
+                inputs = dict(inputs, _gemma_loss_only=True)
             self._add_trl_forward_inputs(inputs, prediction_loss_only)
             tree_plan = inputs.get(TREE_ATTENTION_KEY)
             with expert_load_token_weights(None if tree_plan is None else tree_plan["leaf_count"]):

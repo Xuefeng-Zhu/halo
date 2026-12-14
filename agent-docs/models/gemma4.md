@@ -11,12 +11,19 @@ Per-axis support: [Compatibility matrix](README.md#compatibility-matrix).
 - The router is a sibling of the experts, not a child: `Gemma4TextRouter` lives in `Gemma4TextDecoderLayer` next to them. The wrapper only replaces the experts; the router stays FSDP-managed.
 - Routing input: pre-normalized weights from the sibling router (per-expert-scaled, not raw logits).
 - Activation: tanh-GeGLU (fused gate_up), run through the fused Triton kernel (`halo/kernels/fused_glu.py`) when the activation is the genuine `gelu_pytorch_tanh`; logged as `glu_combine=gelu_tanh`.
+- On SM90, training applies text RoPE to contiguous BF16 queries and keys with fixed tables in one kernel per tensor. Both products round before the add. The backward transposes each rotation with the actual values from both halves, including partial global rotation. Nonstandard shapes, trainable tables and unwarmed kernels keep Transformers. Set `HALO_GEMMA_ROPE=0` before the first model load to opt out.
 - Norms: `Gemma4RMSNorm` (scaled and weightless) runs torch's fused `F.rms_norm`, which normalizes and multiplies the weight in fp32 and casts once, in Gemma's own order. The Liger spec takes the norm role from upstream with `rms_norm_kernel="native"` and `rms_norm_casting_mode="gemma"`.
 - Liger: every decoder layer keeps a dense `Gemma4TextMLP` beside its experts, which the EP layer never touches. Halo's delegating spec fuses it (`geglu`, probing the activation the same way) so it stays fused under EP, and takes the norms as above; upstream's `gemma4_text` applier serves the fused loss.
 
-    The fused loss is forced off for `Gemma4ForConditionalGeneration` checkpoints, whose own head runs ([Liger Kernels](../optimization/liger-kernels.md#fused-loss-under-a-multimodal-wrapper)).
+    The fused loss is forced off for `Gemma4ForConditionalGeneration` checkpoints, which normally run their own head ([Liger Kernels](../optimization/liger-kernels.md#fused-loss-under-a-multimodal-wrapper)). Loss-only [text SFT](../training-methods/sft.md) on a BF16 Hopper EP2 pair may instead tile the softcapped head with a blockwise cross-entropy and fused gradient kernel.
 
 - Storage: `gate_up_proj [E, H, 2M]`, `down_proj [E, M, H]` (matmul convention; the HF checkpoint is `[E, 2M, H]` / `[E, H, M]`, transposed on load). Compute via Grouped GEMM.
+
+### Saved activations on Hopper
+
+For full BF16 training with one node-local pair of expert ranks, grouped GEMM and no activation checkpointing, `offloaded_layers` estimates the storage needed for the decoder and vocabulary head from the local token count, widths and routing fanout. When that exceeds the GPU allowance, a prefix of decoder layers copies large BF16 and FP32 tensors saved for backward to pinned host memory. Backward waits for each copy and restores its original dtype and layout. The layer keeps its weights and their views on the device. This consumes host RAM and PCIe bandwidth and can increase step time.
+
+The two ranks share a pinned memory budget bounded by available RAM and the cgroup v2 or v1 memory controller. An unreadable limit or required usage counter disables offload. The plan leaves tensors resident once a layer exhausts its budget. It cannot guarantee a fit under uneven routing or allocator fragmentation. Evaluation, explicit checkpointing, expert TP, multiple EP groups, frozen expert banks and low precision expert kernels use the original path.
 
 ### Precision flags
 
@@ -94,6 +101,8 @@ On CUDA the model is then built with the attention implementation `sdpa_flex_sli
 - Sliding layers (head_dim 256, window 1,024) run compiled FlexAttention: 0.55 / 1.91 / 7.86 ms at 2,048 / 8,192 / 32,768 tokens, against 4.65 / 61.8 / 941 ms for mem-efficient SDPA with its dense mask.
 - Global layers (head_dim 512) run matmul attention while the layer's saved scores fit the 2 GiB budget (16 heads at 4,096 tokens per row): 1.86 / 6.73 ms at 2,048 / 4,096 tokens against 6.53 / 19.7 ms for mem-efficient SDPA. Past it, a packed row's global layers run mem-efficient attention over each document's own tiles, and any other row runs mem-efficient SDPA. FlexAttention only fits shared memory at head_dim 512 with its smallest tiles, and those are slower than SDPA.
 - The vision tower (bidirectional) keeps SDPA. `HALO_FLEX_SLIDING=0` keeps plain SDPA for every layer.
+
+On Hopper (SM90), sliding layers that run FlexAttention in BF16 with 16 query heads and 8 KV heads of width 256 use eight warps for the backward pass. The forward pass keeps FlexAttention's defaults. This choice is independent of sequence length and packing and leaves global layers unchanged.
 
 End to end, Gemma 4 26B-A4B full SFT at EP2 on 2× B300 without gradient checkpointing runs 14,980 cluster tok/s at 2,048 tokens and 16,204 at 16,384 in the [framework comparison](../optimization/throughput-benchmarks.md#full-parameter-sft-framework-comparison). Plain SDPA, measured in a separate run set, runs 11,152 and 4,124 (1.34× and 3.93× across the two sets), at 237.6 against 225.0 GiB peak at 16,384.
 

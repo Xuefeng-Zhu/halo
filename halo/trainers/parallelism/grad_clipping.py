@@ -13,6 +13,7 @@ from torch.distributed.tensor import DTensor
 
 from halo.distributed.mesh import MeshDim, dp_group, mesh_dim_names, tp_group
 from halo.hardware import current_device
+from halo.kernels.expert_norm import warmup_expert_norm
 from halo.trainers.parallelism.ep_layers import require_ep_config
 
 
@@ -93,14 +94,29 @@ class GradientClippingMixin:
                 "diverge. Load the model with EP patching (via load_distributed_model), or drop "
                 "expert_parallel_size for a dense model."
             )
-        require_ep_config(self._ep_config)
+        ep = require_ep_config(self._ep_config)
+        parallel = self.parallelism_config
+        fuse_experts = (
+            getattr(ep, "runs_post_backward_sweep", False)
+            and not ep.sweep_reduces_across_replicas
+            and ep.stage_world_size == 2
+            and ep.expert_tp_size == 1
+            and ep.ep_group_size == 2
+            and not (
+                parallel.is_tp_mode or getattr(parallel, "is_pp_mode", True) or getattr(parallel, "is_cp_mode", True)
+            )
+            and warmup_expert_norm(current_device())
+        )
 
-        def sync(params: list) -> None:
+        def sync(params: list) -> torch.Tensor | None:
             # Before the norm, so the clip runs on fully-synced grads and matches on every rank.
+            if fuse_experts:
+                return self._run_deferred_grad_sweep(clip_params=params)
             self._run_deferred_grad_sweep()
             # EP+TP: TP-average replicated grads first, else norms / the shared expert drift across the TP axis.
             if self.parallelism_config.is_tp_mode:
                 self._sync_tp_replicated_grads(self._non_expert_params(params))
+            return None
 
         self.accelerator.clip_grad_norm_ = self._global_norm_clip("Expert-parallel", sync, defer_to_optimizer=True)
 
@@ -122,7 +138,7 @@ class GradientClippingMixin:
 
         self.accelerator.clip_grad_norm_ = qlora_clip_grad_norm_
 
-    def _global_norm_clip(self, path: str, sync: Callable[[list], None], *, defer_to_optimizer: bool):
+    def _global_norm_clip(self, path: str, sync: Callable[[list], torch.Tensor | None], *, defer_to_optimizer: bool):
         """A ``clip_grad_norm_`` that runs ``sync``, then clips to the global L2 norm; with ``defer_to_optimizer`` the
         coefficient goes to :meth:`_grad_scale_deferring_optimizer` instead of a pass over the grads."""
 
@@ -132,8 +148,11 @@ class GradientClippingMixin:
             # Structural, never grad-presence: the sync and the norm issue collectives.
             if not params:
                 return torch.tensor(0.0, device=current_device())
-            sync(params)
-            global_norm = self._compute_global_grad_norm(params)
+            expert_sq = sync(params)
+            if expert_sq is None:
+                global_norm = self._compute_global_grad_norm(params)
+            else:
+                global_norm = self._compute_global_grad_norm(params, expert_sq=expert_sq)
             # Device-resident: reading the norm back stalls the launch queue.
             if not is_clipping_enabled(max_norm):
                 return global_norm
@@ -158,12 +177,16 @@ class GradientClippingMixin:
         stepped = {id(p) for group in optimizer.param_groups for p in group["params"] if p.grad is not None}
         return optimizer if clipped == stepped else None
 
-    def _compute_global_grad_norm(self, params: list[nn.Parameter]) -> torch.Tensor:
+    def _compute_global_grad_norm(
+        self, params: list[nn.Parameter], *, expert_sq: torch.Tensor | None = None
+    ) -> torch.Tensor:
         """COLLECTIVE. Each bucket reduces over the group that tiles its shards once. Every reduce is gated on config,
         never on which grads exist; under PP each is stage-scoped and the chain sum adds the disjoint stages."""
         device = current_device()
         norm_sq = {
-            name: local_grad_norm_sq(shards, device=device)
+            name: expert_sq
+            if name == "expert" and expert_sq is not None
+            else local_grad_norm_sq(shards, device=device)
             for name, shards in self._bucket_grad_shards(params).items()
         }
         total_norm_sq = norm_sq["other"]

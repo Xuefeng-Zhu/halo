@@ -31,6 +31,7 @@ from halo.models.attention.backend_setup import (
     patch_transformers_packed_sequence_probe,
 )
 from halo.models.attention.dsa_indexer import patch_glm5_next_indexer
+from halo.models.attention.gemma_rope import patch_gemma_rope
 from halo.models.attention.gpt_oss_sinks import SinksPolicy, apply_sinks_policy
 from halo.models.attention.masked_matmul import dsa_matmul_enabled, install_glm5_next_masked_matmul
 from halo.models.attention.prefix_lm import apply_prefix_lm_causal_decoder
@@ -48,7 +49,12 @@ from halo.models.families.qwen4_exp.forwards import apply_qwen4_exp_patches, ver
 from halo.models.families.qwen4_exp.releases import find_flash_next_classes
 from halo.models.families.zaya import apply_zaya_patches
 from halo.models.hyper_connections import apply_hyper_connection_patches
-from halo.models.introspection.config_access import drop_toolkit_stamps, model_type_matches, narrow_to_text_config
+from halo.models.introspection.config_access import (
+    config_model_types,
+    drop_toolkit_stamps,
+    model_type_matches,
+    narrow_to_text_config,
+)
 from halo.models.introspection.model_classes import auto_map_references, mapped_model_class
 from halo.models.moe.family_specs import find_moe_family_spec
 from halo.runtime.ranks import is_global_main_process
@@ -189,6 +195,8 @@ def apply_family_patches(model_config, attn_implementation: str | None) -> str |
     # again in the checkpoint recompute.
     if is_flash_attn_implementation(attn_implementation):
         patch_transformers_flash_unpad_memo()
+    if "gemma4_text" in config_model_types(model_config):
+        patch_gemma_rope()
     # Load recording for the native balancing buffer, the GC refusal, and the packed-document plumbing
     # its model forward lacks (it never passes position_ids down to attention or the CCA convs).
     if model_type_matches(model_config, "zaya"):

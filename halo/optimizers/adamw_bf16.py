@@ -15,6 +15,9 @@ import triton
 import triton.language as tl
 from torch import Tensor
 
+from halo.models.introspection.config_access import text_config
+from halo.models.moe.config_fields import has_routed_experts
+from halo.models.moe.family_specs import GEMMA4
 from halo.optimizers.param_groups import decay_groups
 from halo.optimizers.step_skip import DeviceStepSkipMixin, write_unless_skipped
 from halo.optimizers.stochastic_rounding import (
@@ -57,8 +60,7 @@ _ROW_ONE_MINUS_BETA1 = tl.constexpr(6)
 _ROW_ONE_MINUS_BETA2 = tl.constexpr(7)
 # Each program binary-searches its launch's first-program row, one probe per halving: 8 probes at this cap.
 _MAX_TENSORS_PER_LAUNCH = 256
-# B200 and B300, where the multi-tensor launch is measured. Elsewhere each launch steps one tensor at TABLE_SIZE 1,
-# which compiles to a lone tensor's per-element code.
+# Device-wide defaults only. The Gemma 4 MoE exception on Hopper belongs to one optimizer.
 _MULTI_TENSOR_LAUNCH_CAPABILITIES = frozenset({(10, 0), (10, 3)})
 # A program's lookup and table reads run once for all its blocks (the two 1 - beta reads run per block), so a block
 # costs about what a lone launch's program does; more would leave a launch of small tensors too few programs to fill
@@ -330,14 +332,16 @@ def _tensors_per_launch(device: torch.device) -> int:
     return 1
 
 
-def _fused_adam_bf16_step(updates: Sequence[_FusedUpdate], grad_scale: Tensor | None, skip: Tensor | None) -> None:
-    """Step non-empty ``updates``, at most :func:`_tensors_per_launch` sharing a group key, in one kernel launch."""
+def _fused_adam_bf16_step(
+    updates: Sequence[_FusedUpdate], grad_scale: Tensor | None, skip: Tensor | None, table_size: int
+) -> None:
+    """Step one nonempty group using the same table width for full and partial launches."""
     index, hparams, num_programs = _launch_tables(updates)
     device = updates[0].tensors[0].device
     # A pageable copy would synchronize the stream at the step's head.
     index = index.pin_memory().to(device, non_blocking=True)
     hparams = hparams.pin_memory().to(device, non_blocking=True)
-    _launch_fused(updates, index, hparams, num_programs, grad_scale, skip, _tensors_per_launch(device))
+    _launch_fused(updates, index, hparams, num_programs, grad_scale, skip, table_size)
 
 
 def _scaled_grad(grad: Tensor, grad_scale: Tensor | None) -> Tensor:
@@ -388,7 +392,13 @@ def _eager_adam_bf16_step(
 
 class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
     """bf16 params take the fused Triton step (eager with ``use_triton=False`` or off CUDA), many per launch on
-    sm_100/103 and one elsewhere; fp32 params (``fp32_router`` / ``fp32_experts``) take plain AdamW."""
+    sm_100/103 and for large Gemma 4 MoE runs on sm_90. Other runs step one tensor per launch.
+    fp32 params (``fp32_router`` / ``fp32_experts``) take plain AdamW."""
+
+    _grouped_hopper_device: torch.device | None = None
+
+    def _launch_width(self, device: torch.device) -> int:
+        return _MAX_TENSORS_PER_LAUNCH if device == self._grouped_hopper_device else _tensors_per_launch(device)
 
     def __init__(
         self,
@@ -457,8 +467,9 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
                         continue
                     launch = pending[update.group_key]
                     launch.append(update)
-                    if len(launch) == _tensors_per_launch(update.tensors[0].device):
-                        _fused_adam_bf16_step(launch, grad_scale, skip)
+                    width = self._launch_width(update.tensors[0].device)
+                    if len(launch) == width:
+                        _fused_adam_bf16_step(launch, grad_scale, skip, width)
                         launch.clear()
                     continue
                 beta1, beta2, step_size, bc2_sqrt, eps, wd_factor = _step_hparams(group, state["step"])
@@ -504,7 +515,7 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
 
         for launch in pending.values():
             if launch:
-                _fused_adam_bf16_step(launch, grad_scale, skip)
+                _fused_adam_bf16_step(launch, grad_scale, skip, self._launch_width(launch[0].tensors[0].device))
         if fused_params:
             torch.autograd.graph.increment_version(fused_params)
         return loss
@@ -520,15 +531,29 @@ def adamw_bf16_optimizer_from_args(model: torch.nn.Module, args: Any, decay_para
         eps=args.adam_epsilon,
         weight_decay=args.weight_decay,
     )
+    params = [p for g in grouped for p in g["params"]]
+    bf16_params = [p for p in params if p.dtype == torch.bfloat16]
+    launch_device = next((p.device for p in bf16_params if p.is_cuda), None)
+    config = getattr(model, "config", None)
+    # Amortize the table lookup only when the trainable set can fill a launch.
+    if (
+        launch_device is not None
+        and len(params) == len(bf16_params) >= _MAX_TENSORS_PER_LAUNCH
+        and getattr(config, "model_type", None) in GEMMA4.model_types
+        and getattr(text_config(config), "enable_moe_block", False)
+        and has_routed_experts(config)
+        and all(p.device == launch_device for p in params)
+        and torch.cuda.get_device_capability(launch_device) == (9, 0)
+    ):
+        optimizer._grouped_hopper_device = launch_device
+
     if is_global_main_process():
-        bf16_params = [p for g in grouped for p in g["params"] if p.dtype == torch.bfloat16]
         bf16_count = sum(p.numel() for p in bf16_params)
-        fp32_count = sum(p.numel() for g in grouped for p in g["params"] if p.dtype == torch.float32)
-        launch_device = next((p.device for p in bf16_params if p.is_cuda), None)
+        fp32_count = sum(p.numel() for p in params if p.dtype == torch.float32)
         bf16_step = (
             "eager step"
             if launch_device is None
-            else f"fused Triton step, up to {_tensors_per_launch(launch_device)} per launch"
+            else f"fused Triton step, up to {optimizer._launch_width(launch_device)} per launch"
         )
         logger.info(
             f"✓ AdamWBF16 optimizer: {bf16_count / 1e6:.1f}M bf16 params (SR, {bf16_step}), "

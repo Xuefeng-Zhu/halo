@@ -31,11 +31,11 @@ A resumed run restores `step` with the optimizer state, so it rounds exactly as 
 
 ## Fused launch
 
-On sm_100 and sm_103 (B200, B300) one launch steps up to 256 bf16 parameters that share a device, dtypes and launch specialization, so a step costs a few launches whatever the parameter count. A launch goes out as soon as its 256 are collected, while the host builds the rest. On any other GPU, Hopper included, each launch steps one parameter. The optimizer's build line names the step the run's bf16 parameters take: `fused Triton step, up to 256 per launch`, `up to 1 per launch`, or `eager step` off CUDA.
+On sm_100 and sm_103 (B200, B300) one launch steps up to 256 bf16 parameters that share a device, dtypes and launch specialization, so a step costs a few launches whatever the parameter count. A launch goes out as soon as its 256 are collected, while the host builds the rest. On sm_90 the trainer uses the same launch for Gemma 4 with routed MoE enabled when at least 256 tensors are trainable and all of them are bf16 on one GPU per rank. The choice stays with that optimizer. A direct `AdamWBF16` constructor and other models keep one parameter per launch on sm_90. Other GPU architectures also step one parameter per launch. The optimizer's build line names the step the run's bf16 parameters take: `fused Triton step, up to 256 per launch`, `up to 1 per launch`, or `eager step` off CUDA.
 
 A per-step table, copied to the device pinned and non-blocking, holds one row per tensor: its local-shard offsets, element count, scalars, seed and first program. Each program steps up to 16 consecutive 1024-element blocks of one tensor, which it finds by binary search over the first-program column (8 probes at the cap). The block's index within its tensor keys the Philox counter, so every element draws the noise a launch over its tensor alone would, and the result is bit-identical to stepping each tensor in its own launch.
 
-Every launch on a device searches a table of that device's launch width and leaves its tensor count unspecialized, so the number of tensors in a launch selects no kernel variant. A step whose set of gradient-bearing tensors changes, such as an EP rank whose local experts get no tokens in a layer, compiles a variant mid-run only for a grad dtype, divisibility or clip/skip mode no earlier step launched.
+Every launch searches a table of the width chosen for that optimizer and device and leaves its tensor count unspecialized, so the number of tensors in a launch selects no kernel variant. A step whose set of gradient-bearing tensors changes, such as an EP rank whose local experts get no tokens in a layer, compiles a variant mid-run only for a grad dtype, divisibility or clip/skip mode no earlier step launched.
 
 The kernel is capped at a lone launch's 32 registers, so an SM holds as many of its programs as of a lone launch's. Each tensor gets the specialization Triton's launcher would give it alone: whether its element count is a multiple of 16, and which of its four local tensors start 16-byte aligned. It therefore compiles to its lone launch's per-element code, with the same vector widths and register layout.
 
@@ -139,6 +139,7 @@ torchrun --nproc_per_node=2 tests/gpu/optimizers/test_adamw_bf16_fused.py
 
 # Launch tables, the kernel comparison under Triton's interpreter, the per-element code compiled for sm_90, sm_100 and sm_103 (CPU)
 python tests/cpu/optimizers/test_adamw_bf16_fused_launch.py
+python tests/cpu/optimizers/test_gemma_grouped_adam.py
 
 # The device skip flag on every path of AdamWBF16 and Muon, interpreted for the Triton ones (CPU)
 python tests/cpu/optimizers/test_device_step_skip.py

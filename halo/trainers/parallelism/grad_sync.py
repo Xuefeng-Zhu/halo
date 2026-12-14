@@ -18,6 +18,7 @@ from halo.distributed.fsdp import (
 from halo.distributed.grad_reduce import agree_grad_presence, reduce_grads_bucketed
 from halo.distributed.mesh import MeshDim, mesh_dim_names, tp_group
 from halo.distributed.tensor_parallel.plain_params import hand_sliced_suffixes, per_head_norm_param_names
+from halo.kernels.expert_norm import halve_and_norm_sq_
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.parallelism.ep_layers import require_ep_config
 from halo.trainers.parallelism.grad_clipping import is_clipping_enabled
@@ -156,10 +157,10 @@ class GradientSyncMixin:
         grads = [p.grad for p in agree_grad_presence(params)]
         reduce_grads_bucketed(grads, op=dist.ReduceOp.AVG, fp32=self.parallelism_config.fp32_grad_reduce)
 
-    def _run_deferred_grad_sweep(self) -> None:
+    def _run_deferred_grad_sweep(self, *, clip_params: list[nn.Parameter] | None = None) -> torch.Tensor | None:
         """COLLECTIVE, once per optimizer step. Deferred because in-backward hooks would race the EP group's DeepEP
         combine, re-fire per microbatch (PP), or re-fire per nested backward of a reentrant recompute, which the expert
-        divide cannot absorb."""
+        divide cannot absorb. Only a matching EP2 clip can reuse the local expert norm from the divide."""
         ep_cfg = require_ep_config(self._ep_config)
         if not ep_cfg.runs_post_backward_sweep:
             return
@@ -169,6 +170,19 @@ class GradientSyncMixin:
                 f"_run_deferred_grad_sweep ran twice at global_step={self.state.global_step}: the expert "
                 f"SUM/world_size leg is not idempotent — a second pass halves every expert gradient."
             )
+        if (
+            clip_params is not None
+            and not ep_cfg.sweep_reduces_across_replicas
+            and ep_cfg.stage_world_size == 2
+            and ep_cfg.expert_tp_size == 1
+        ):
+            # Clip callers may supply a subset or reorder parameters. Reuse only the exact expert bucket.
+            expert_ids = self._get_sharded_expert_param_ids()
+            trainable = [p for p in self._top_level_model().parameters() if p.requires_grad and id(p) in expert_ids]
+            if [id(p) for p in trainable] == [id(p) for p in clip_params if id(p) in expert_ids]:
+                norm_sq = halve_and_norm_sq_([p.grad for p in trainable if p.grad is not None])
+                if norm_sq is not None:
+                    return norm_sq
         expert_params, world_params, replica_params = self._classify_deferred_params(ep_cfg)
         replica_group = ep_cfg.expert_replica_group  # None ⇔ one EP group per rank block (R==1)
         # ETP partners slice one expert and share a batch, so the DP divisor drops the ETP factor.
